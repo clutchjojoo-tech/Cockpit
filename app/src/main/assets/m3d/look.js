@@ -84,19 +84,20 @@ var PL={W:1040,H:348};   /* 3.2 : texture deux fois plus fine (plaque nette de p
 var atlas=null,atlasJ=null,imgs={},deps={};
 function img(src){if(imgs[src])return imgs[src];var i=new Image();i.decoding='async';i.src=src;imgs[src]=i;return i}
 function ready(i){return i&&i.complete&&i.naturalWidth>0}
-function plateStyle(){var s=get('plStyle','bleue');return s==='noire'||s==='masquee'?s:'bleue'}
+function plateStyle(){var s=get('plStyle','bleue');return s==='noire'||s==='masquee'||s==='simple'?s:'bleue'}
 /* 3.6.2 : plaques d'autres pays (fond, couleur du texte, bande européenne, format conseillé) */
 var PAYS={F:{n:'France',ex:'AB-123-CD'},
- B:{n:'Belgique',ex:'1-ABC-123',re:/^(\d-[A-Z]{3}-\d{3}|[A-Z]{3}-\d{3})$/,fg:'#b3122e',bd:'#b3122e'},
- CH:{n:'Suisse',ex:'VD 123456',re:/^[A-Z]{2} \d{1,6}$/,band:0,ch:1},
  D:{n:'Allemagne',ex:'M AB 1234',re:/^[A-Z]{1,3}[ -][A-Z]{1,2} \d{1,4}[EH]?$/},
- L:{n:'Luxembourg',ex:'AB 1234',re:/^[A-Z]{0,2} ?\d{3,4}$/,bg:'#f6cf1c'},
- I:{n:'Italie',ex:'AB 123 CD',re:/^[A-Z]{2} \d{3} [A-Z]{2}$/,bandR:1},
- E:{n:'Espagne',ex:'1234 BCD',re:/^\d{4} [B-DF-HJ-NP-TV-Z]{3}$/},
- P:{n:'Portugal',ex:'AA-00-AA',re:/^[A-Z0-9]{2}-[A-Z0-9]{2}-[A-Z0-9]{2}$/},
+ B:{n:'Belgique',ex:'1-ABC-123',re:/^(\d-[A-Z]{3}-\d{3}|[A-Z]{3}-\d{3})$/,fg:'#b3122e',bd:'#b3122e'},
+ I:{n:'Italie',ex:'AB 123 CD',re:/^[A-Z]{2} ?\d{3} ?[A-Z]{2}$/},
  NL:{n:'Pays-Bas',ex:'AB-123-C',re:/^[A-Z0-9]{1,3}-[A-Z0-9]{1,3}-[A-Z0-9]{1,3}$/,bg:'#f6cf1c'},
- GB:{n:'Royaume-Uni',ex:'AB12 CDE',re:/^[A-Z]{2}\d{2} [A-Z]{3}$/,bg:'#f6cf1c',band:0,uk:1}};
-function platePays(){var k=get('plPays','F');return PAYS[k]?k:'F'}
+ E:{n:'Espagne',ex:'1234 BCD',re:/^\d{4} ?[B-DF-HJ-NP-TV-Z]{3}$/},
+ L:{n:'Luxembourg',ex:'AB 1234',re:/^[A-Z]{0,2} ?\d{3,4}$/},
+ UK:{n:'Royaume-Uni',ex:'AB12 CDE',re:/^[A-Z]{2}\d{2} ?[A-Z]{3}$/},
+ P:{n:'Portugal',ex:'AA-00-AA',re:/^[A-Z0-9]{2}-[A-Z0-9]{2}-[A-Z0-9]{2}$/},
+ CH:{n:'Suisse',ex:'VD 123456',re:/^[A-Z]{2} ?\d{1,6}$/,band:'ch'},
+ MC:{n:'Monaco',ex:'AB12',re:/^[A-Z0-9]{2,6}$/,band:'mc'}};
+function platePays(){var k=get('plPays','F');if(k==='GB')k='UK';return PAYS[k]?k:'F'}
 function plateText(){var k=platePays(),t=String(get('plNum','')).toUpperCase();t=k==='F'?t.replace(/[^A-Z0-9-]/g,''):t.replace(/[^A-Z0-9 -]/g,'').replace(/\s+/g,' ').trim();return t||PAYS[k].ex}
 function plateDep(){var d=String(get('plDep',''));return /^(\d{2,3}|2A|2B)$/.test(d)?d:''}
 var SIV=/^[A-HJ-NP-TV-Z]{2}-(?!000)\d{3}-[A-HJ-NP-TV-Z]{2}$/;   // format français (lettres I, O et U exclues)
@@ -115,20 +116,22 @@ function plateCanvas(cv){
   if(!atlasJ){atlasJ='…';var x=new XMLHttpRequest();x.open('GET','m3d/plaque/police.json');x.onload=function(){try{atlas=JSON.parse(x.responseText)}catch(e){}};x.send()}
   if(!ready(tpl)||!ready(at)||!atlas)return null;
   at=crisp(at);
-  var dep=plateDep(),sp=null;
+  var dep=st==='simple'?'':plateDep(),sp=null;   /* 3.6.3 : « sans département » */
   if(dep){var key=(st==='noire'?'n':'b');sp=img('m3d/plaque/dep_'+key+'.webp');if(!ready(sp))return null}
   cv=cv||document.createElement('canvas');cv.width=PL.W;cv.height=PL.H;var c=cv.getContext('2d');c.clearRect(0,0,PL.W,PL.H);
   /* modèle 2172×724 : plaque utile de x16 à 2156, y136 à 593 */
   var sx=PL.W/2140,sy=PL.H/457;c.drawImage(tpl,0,0,PL.W,PL.H);   // modèle déjà recadré sur la plaque utile
   function X(v){return (v-16)*sx}function Y(v){return (v-136)*sy}
+  /* 3.6.3 « sans département » : la bande de droite redevient toute bleue (on recouvre la case blanche du logo) */
+  if(st==='simple'){try{var px=c.getImageData(Math.round(X(2030)),Math.round(Y(545)),1,1).data;c.fillStyle=(px[2]>px[0]+40)?'rgb('+px[0]+','+px[1]+','+px[2]+')':'#1747c4';c.fillRect(X(1915),Y(160),X(2125)-X(1915),Y(470)-Y(160))}catch(e){}}
   /* texte noir centré dans la zone blanche */
   /* 3.2 : la texture (3:1) est étirée sur la plaque du modèle (4,68:1, comme une vraie plaque 520×110 mm) :
      on dessine les caractères plus étroits d'autant, pour qu'ils aient les vraies proportions sur la voiture,
      et plus hauts (environ 75 % de la zone blanche, comme sur une vraie plaque) */
   var F=(1040/222)/(PL.W/PL.H);
-  var t=plateText(),h=(550-185)*0.76*sy,s=h/atlas.h,gap=0.09*h/F,w=0,G=[];
+  var t=plateText(),h=(550-185)*0.64*sy,s=h/atlas.h,gap=0.12*h/F,w=0,G=[];   /* 3.6.3 : texte un peu plus petit et aéré (il touchait les bandes) */
   for(var i=0;i<t.length;i++){var g=atlas.g[t[i]];if(!g)continue;G.push(g);w+=g[1]*s/F}
-  w+=gap*Math.max(0,G.length-1);var zx0=X(272),zx1=X(1888),k=Math.min(1,(zx1-zx0)/w),x0=zx0+((zx1-zx0)-w*k)/2,y0=Y(185)+((Y(550)-Y(185))-h*k)/2;
+  w+=gap*Math.max(0,G.length-1);var zx0=X(272+120),zx1=X(1888-120),k=Math.min(1,(zx1-zx0)/w),x0=zx0+((zx1-zx0)-w*k)/2,y0=Y(185)+((Y(550)-Y(185))-h*k)/2;
   /* le masque de la police est en niveaux de gris : on le teinte en noir sur un canvas intermédiaire */
   var tc=document.createElement('canvas');tc.width=Math.ceil(w*k)+2;tc.height=Math.ceil(h*k)+2;var tx=tc.getContext('2d'),xx=0,AS=at.__k||1;
   tx.imageSmoothingQuality='high';
@@ -148,25 +151,33 @@ function plateCanvas(cv){
 function plateAutre(cv,st){var at=img('m3d/plaque/police.png');
   if(!atlasJ){atlasJ='…';var x=new XMLHttpRequest();x.open('GET','m3d/plaque/police.json');x.onload=function(){try{atlas=JSON.parse(x.responseText)}catch(e){}};x.send()}
   if(!ready(at)||!atlas)return null;at=crisp(at);
-  var P=PAYS[platePays()],noir=st==='noire',W=PL.W,H=PL.H,F=(1040/222)/(W/H);
+  /* 3.6.3 : 3 versions par pays (comme le modèle) : avec bande à droite, sans bande, noire */
+  var code=platePays(),P=PAYS[code],noir=st==='noire',bandeD=st==='bleue',W=PL.W,H=PL.H,F=(1040/222)/(W/H);
   cv=cv||document.createElement('canvas');cv.width=W;cv.height=H;var c=cv.getContext('2d');c.clearRect(0,0,W,H);
-  var bg=noir?'#0d0d0f':(P.bg||'#f7f7f4'),fg=noir?'#e9e9ea':(P.fg||'#111'),bd=noir?'#6b6b70':(P.bd||'#1b1b1b');
+  var bg=noir?'#0b0b0d':(P.bg||'#f7f7f4'),fg=noir?'#f2f2f2':(P.fg||'#111'),bd=noir?'#e8e8e8':(P.bd||'#1b1b1b'),BL='#0b3aa8';
   function rr(x,y,w,h,r){c.beginPath();c.moveTo(x+r/F,y);c.lineTo(x+w-r/F,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r/F,y+h);c.lineTo(x+r/F,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r/F,y);c.closePath()}
-  rr(2,2,W-4,H-4,H*.12);c.fillStyle=bd;c.fill();var m=H*.045;rr(2+m/F,2+m,W-4-2*m/F,H-4-2*m,H*.09);c.fillStyle=bg;c.fill();
-  var x0=2+m/F,x1=W-2-m/F,bw=(x1-x0)*.088,y0=2+m,y1=H-2-m;
-  function bande(xa,droite){c.save();rr(xa,y0,bw,y1-y0,H*.06);c.clip();c.fillStyle='#0a3a9e';c.fillRect(xa,y0,bw,y1-y0);c.restore();if(droite)return;
-    if(P.band===0)return;var cx=xa+bw/2,cy=y0+(y1-y0)*.34,R=(y1-y0)*.17;c.fillStyle='#f6cf1c';
-    for(var i=0;i<12;i++){var a=i*Math.PI/6,sx=cx+Math.cos(a)*R/F,sy=cy+Math.sin(a)*R;c.save();c.translate(sx,sy);c.scale(1/F,1);c.beginPath();
-      for(var j=0;j<10;j++){var rr2=j%2?R*.075:R*.17,b=-Math.PI/2+j*Math.PI/5;c.lineTo(Math.cos(b)*rr2,Math.sin(b)*rr2)}c.closePath();c.fill();c.restore()}
-    var code=platePays();c.save();c.translate(cx,y0+(y1-y0)*.78);c.scale(1/F,1);c.fillStyle='#fff';c.font='bold '+Math.round((y1-y0)*(code.length>1?.27:.34))+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(code,0,0);c.restore()}
-  var zx0=x0+bw*.35,zx1=x1-bw*.35;
-  if(P.band!==0){bande(x0);zx0=x0+bw*1.18}
-  if(P.bandR){bande(x1-bw,true);zx1=x1-bw*1.18}
-  if(P.uk){c.save();c.translate(x0+bw*.7,y0+(y1-y0)*.5);c.scale(1/F,1);c.fillStyle=noir?'#e9e9ea':'#111';c.font='bold '+Math.round((y1-y0)*.26)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('UK',0,0);c.restore();zx0=x0+bw*1.3}
-  if(P.ch){/* écusson suisse simplifié (croix blanche sur fond rouge) à gauche */var cx=x0+bw*.65,cy=y0+(y1-y0)/2,S=(y1-y0)*.42;c.save();c.translate(cx,cy);c.scale(1/F,1);c.fillStyle='#d52b1e';c.fillRect(-S/2,-S/2,S,S);c.fillStyle='#fff';c.fillRect(-S*.1,-S*.32,S*.2,S*.64);c.fillRect(-S*.32,-S*.1,S*.64,S*.2);c.restore();zx0=x0+bw*1.35}
-  var t=plateText(),h=(y1-y0)*.66,s=h/atlas.h,gap=.09*h/F,sp=.42*h/F,w=0,G=[];
-  for(var i=0;i<t.length;i++){if(t[i]===' '){G.push(null);w+=sp;continue}var g=atlas.g[t[i]];if(!g)continue;G.push(g);w+=g[1]*s/F+gap}w=Math.max(1,w-gap);
-  var k=Math.min(1,(zx1-zx0)/w),tx0=zx0+((zx1-zx0)-w*k)/2,ty0=y0+((y1-y0)-h*k)/2;
+  rr(2,2,W-4,H-4,H*.12);c.fillStyle=bd;c.fill();var m=H*.04;rr(2+m/F,2+m,W-4-2*m/F,H-4-2*m,H*.09);c.fillStyle=bg;c.fill();
+  var x0=2+m/F,x1=W-2-m/F,bw=(x1-x0)*.088,y0=2+m,y1=H-2-m,bh=y1-y0;
+  function clipBand(xa,f){c.save();rr(xa,y0,bw,bh,H*.06);c.clip();c.fillStyle=f;c.fillRect(xa,y0,bw,bh);c.restore()}
+  function sq(fn,cx,cy){c.save();c.translate(cx,cy);c.scale(1/F,1);fn();c.restore()}
+  function codeTx(cx,col){sq(function(){c.fillStyle=col;c.font='bold '+Math.round(bh*(code.length>1?.27:.34))+'px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(code,0,0)},cx,y0+bh*.78)}
+  var cx=x0+bw/2;
+  /* bande de gauche : européenne, suisse ou monégasque */
+  if(P.band==='ch'){clipBand(x0,noir?'#0b0b0d':'#d52b1e');var S=bh*.34;sq(function(){c.fillStyle='#fff';c.fillRect(-S*.11,-S*.36,S*.22,S*.72);c.fillRect(-S*.36,-S*.11,S*.72,S*.22)},cx,y0+bh*.34);codeTx(cx,'#fff')}
+  else if(P.band==='mc'){clipBand(x0,noir?'#0b0b0d':'#ffffff');var col=noir?'#fff':'#ce1126',R=bh*.17;
+    sq(function(){c.fillStyle=col;c.beginPath();c.moveTo(-R,R*.55);c.lineTo(-R*1.05,-R*.45);c.lineTo(-R*.5,0);c.lineTo(0,-R*.75);c.lineTo(R*.5,0);c.lineTo(R*1.05,-R*.45);c.lineTo(R,R*.55);c.closePath();c.fill();c.fillRect(-R,R*.65,R*2,R*.28);
+      [-R*1.05,0,R*1.05].forEach(function(x,k){c.beginPath();c.arc(x,k===1?-R*.85:-R*.55,R*.14,0,7);c.fill()})},cx,y0+bh*.36);codeTx(cx,col)}
+  else{clipBand(x0,noir?'#0b0b0d':BL);var R2=bh*.17,cy=y0+bh*.34;
+    for(var i=0;i<12;i++){var a=i*Math.PI/6;(function(sx,sy){sq(function(){c.beginPath();for(var j=0;j<10;j++){var r2=j%2?R2*.075:R2*.17,b=-Math.PI/2+j*Math.PI/5;c.lineTo(Math.cos(b)*r2,Math.sin(b)*r2)}c.closePath();
+      if(noir){c.strokeStyle='#fff';c.lineWidth=R2*.03;c.stroke()}else{c.fillStyle='#f6cf1c';c.fill()}},sx,sy)})(cx+Math.cos(a)*R2/F,cy+Math.sin(a)*R2)}
+    codeTx(cx,'#fff')}
+  if(noir){c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2;c.beginPath();c.moveTo(x0+bw,y0+bh*.08);c.lineTo(x0+bw,y1-bh*.08);c.stroke()}
+  var zx0=x0+bw*1.22,zx1=x1-bw*.35;
+  if(bandeD){clipBand(x1-bw,BL);zx1=x1-bw*1.22}
+  /* texte */
+  var t=plateText(),h=bh*.62,s=h/atlas.h,gap=.1*h/F,sp=.42*h/F,w=0,G=[];
+  for(var i2=0;i2<t.length;i2++){if(t[i2]===' '){G.push(null);w+=sp;continue}var g=atlas.g[t[i2]];if(!g)continue;G.push(g);w+=g[1]*s/F+gap}w=Math.max(1,w-gap);
+  var k=Math.min(1,(zx1-zx0)/w),tx0=zx0+((zx1-zx0)-w*k)/2,ty0=y0+(bh-h*k)/2;
   var tc=document.createElement('canvas');tc.width=Math.ceil(w*k)+2;tc.height=Math.ceil(h*k)+2;var tx=tc.getContext('2d'),xx=0,AS=at.__k||1;tx.imageSmoothingQuality='high';
   G.forEach(function(g){if(!g){xx+=sp*k;return}tx.drawImage(at,g[0]*AS,0,g[1]*AS,atlas.h*AS,xx,0,g[1]*s*k/F,h*k);xx+=(g[1]*s/F+gap)*k});
   tx.globalCompositeOperation='source-in';tx.fillStyle=fg;tx.fillRect(0,0,tc.width,tc.height);c.drawImage(tc,tx0,ty0);

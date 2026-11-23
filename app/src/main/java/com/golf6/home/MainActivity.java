@@ -216,6 +216,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onStart() {
         super.onStart();
+        enFond = false;   // 3.6.3 : les km faits pendant CarPlay sont récupérés par la page (trBg)
         try { web.onResume(); } catch (Exception e) { }   // 3.6.2 : reprend animations et vidéos
         try { web.evaluateJavascript("window.onBg&&onBg(false)", null); } catch (Exception e) { }
     }
@@ -223,6 +224,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         super.onStop();
+        enFond = true; bgLast = 0;   // 3.6.3 : Cockpit caché (CarPlay…) : le trajet continue d'être compté ici
         try { web.evaluateJavascript("window.onBg&&onBg(true)", null); } catch (Exception e) { }
         try { web.onPause(); } catch (Exception e) { }   // 3.6.2 : Cockpit caché (GPS, CarPlay…) : animations et vidéos en pause (le JavaScript continue)
     }
@@ -1454,6 +1456,35 @@ public class MainActivity extends Activity {
         }
     }
 
+    // ---------- 3.6.3 : trajet compté pendant que Cockpit est caché (CarPlay, autre appli) ----------
+    // La page peut être gelée en arrière-plan : la distance et la durée sont comptées ici, puis ajoutées au trajet au retour.
+    private volatile boolean enFond = false;
+    private double bgD = -1, bgT = 0;
+    private long bgLast = 0, bgSaved = 0;
+
+    private synchronized void bgCharger() {
+        if (bgD < 0) { bgD = prefs.getFloat("bgD", 0f); bgT = prefs.getFloat("bgT", 0f); }
+    }
+
+    private synchronized void compteFond(float kmh) {
+        try {
+            bgCharger();
+            long n = android.os.SystemClock.elapsedRealtime();
+            double dt = bgLast > 0 ? Math.min((n - bgLast) / 1000.0, 5.0) : 0;
+            bgLast = n;
+            if (kmh >= 3f) { bgD += kmh * dt / 3600.0; bgT += dt; }
+            if (n - bgSaved > 10000) { bgSaved = n; prefs.edit().putFloat("bgD", (float) bgD).putFloat("bgT", (float) bgT).apply(); }
+        } catch (Throwable e) { }
+    }
+
+    private synchronized String prendreFond() {
+        bgCharger();
+        String r = String.format(Locale.US, "%.4f,%.0f", bgD, bgT);
+        bgD = 0; bgT = 0;
+        prefs.edit().putFloat("bgD", 0f).putFloat("bgT", 0f).apply();
+        return r;
+    }
+
     // ---------- Cockpit 3.0 : tracés des trajets (historique en 3D) ----------
     // Un point tous les 25 m environ, en roulant. Fichier en cours : trajets/cur.txt ; à l'archivage du trajet
     // par la page, il devient trajets/<id>.txt. Les données restent sur le poste. 60 tracés gardés au plus.
@@ -1882,6 +1913,7 @@ public class MainActivity extends Activity {
                     float b = l.hasBearing() ? l.getBearing() : -1f;
                     double alt = l.hasAltitude() ? l.getAltitude() : -9999d;
                     enregistrerPoint(l, v, alt);   // 3.0 : tracé du trajet (sur le poste seulement)
+                    if (enFond) compteFond(v);   // 3.6.3 : trajet compté pendant CarPlay
                     int seuil = prefs.getInt("speed_alert", 0);
                     if (seuil > 0) {
                         if (v > seuil && !alerteDeclenchee) {
@@ -2943,6 +2975,11 @@ public class MainActivity extends Activity {
                     }, 1500);
                 }
             }
+        }
+
+        @JavascriptInterface
+        public String trBg() {   // 3.6.3 : « km,secondes » faits pendant que Cockpit était caché (puis remis à zéro)
+            return prendreFond();
         }
 
         @JavascriptInterface

@@ -10,8 +10,8 @@ android {
         applicationId 'com.golf6.home'
         minSdk 21
         targetSdk 34
-        versionCode 38
-        versionName '3.6.2'
+        versionCode 39
+        versionName '3.6.3'
     }
 
     signingConfigs {

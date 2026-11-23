@@ -38,12 +38,12 @@ function wrap(a){a%=2*Math.PI;return a<0?a+2*Math.PI:a}
 function short(from,to){var d=wrap(to-from);return d>Math.PI?d-2*Math.PI:d}
 
 /* ---------- Qualité (baisse toute seule si le poste peine, mémorisée 7 jours) ---------- */
-var QL=[{pr:1,sh:0},{pr:.85,sh:0},{pr:.75,sh:0},{pr:.6,sh:0}];   /* 3.6.2 : plus d'ombre calculée (l'ombre douce « ao » suffit) */
+var QL=[{pr:1,sh:0},{pr:.9,sh:0},{pr:.85,sh:0}];   /* 3.6.3 : jamais en dessous de 85 % (à 60-75 % la voiture devenait floue) */   /* 3.6.2 : plus d'ombre calculée (l'ombre douce « ao » suffit) */
 var GPU=(function(){try{var c=document.createElement('canvas'),g=c.getContext('webgl');if(!g)return '';var x=g.getExtension('WEBGL_debug_renderer_info'),r=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER);var l=g.getExtension('WEBGL_lose_context');if(l)l.loseContext();return String(r||'')}catch(e){return ''}})();
 var SOFT=/swiftshader|llvmpipe|softpipe|software/i.test(GPU);
 var WEAK=SOFT||/powervr|imagination|ge8\d{3}|mali-(4[05]0|t[6-8]\d\d|g31|g51|g52|g57|g[4-7]\d\b)|mali-[gt]?[4-7]\d|vivante|\bgc\d{3,4}|adreno \(tm\) ([3-5]\d\d|61\d)/i.test(GPU);
-var QKEY='m3dQ:'+GPU.replace(/\W+/g,'').slice(0,40);
-var qi=(function(){var n=parseInt(String(lsGet(QKEY,'0')).split('|')[0],10)||0;n=clamp(n,0,QL.length-1);if(WEAK||window.__lite)n=Math.max(n,2);if(SOFT)n=QL.length-1;return n})();
+var QKEY='m3dQ2:'+GPU.replace(/\W+/g,'').slice(0,40);
+var qi=(function(){var n=parseInt(String(lsGet(QKEY,'0')).split('|')[0],10)||0;n=clamp(n,0,QL.length-1);if(window.__lite)n=Math.max(n,1);if(SOFT)n=QL.length-1;return n})();
 ST.gpu=GPU;ST.weak=WEAK;
 ST.q=qi;
 
@@ -51,12 +51,24 @@ ST.q=qi;
 box.insertAdjacentHTML('beforeend','<div id="m3v" style="visibility:hidden;pointer-events:none"></div><canvas id="m3gl"></canvas>');
 var V=document.getElementById('m3v'),CV=document.getElementById('m3gl');
 /* 3.6.2 : quand la 3D est affichée (canvas opaque), les couches cachées dessous ne sont plus dessinées */
-function cvOp(v){CV.style.opacity=v;try{document.body.classList.toggle('m3dLive',v===1)}catch(e){}}
+function cvOp(v){if(v===1&&BAD3D)v=0;CV.style.opacity=v;try{document.body.classList.toggle('m3dLive',v===1)}catch(e){}if(v===1){shownAt=performance.now();chkN=10;blackN=0;chkT=0;try{dirty()}catch(e){}}}
+/* 3.6.3 : sur certains postes la carte graphique ne dessine rien ou lâche la 3D en route : on le détecte et on remet le showroom photo au lieu d'un écran noir */
+var BAD3D=false,chkN=0,blackN=0,chkT=0,PX=new Uint8Array(4);
+function blackCheck(){try{var gl=R.getContext();if(gl.isContextLost()){lost3d();return}var w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,lit=0;
+  for(var i=1;i<4;i++)for(var j=1;j<4;j++){gl.readPixels(Math.floor(w*i/4),Math.floor(h*j/4),1,1,gl.RGBA,gl.UNSIGNED_BYTE,PX);if(PX[0]>10||PX[1]>10||PX[2]>10)lit++}
+  if(lit>=2){chkN=0;blackN=0;return}blackN++;chkN--;if(blackN>=8)fail3d();else dirty()}catch(e){}}
+function lost3d(){chkN=0;CV.style.opacity=0;try{document.body.classList.remove('m3dLive')}catch(e){}}
+function fail3d(){if(BAD3D)return;BAD3D=true;chkN=0;ST.err='écran noir (carte graphique)';lost3d();
+  try{localStorage.setItem('m3d','0');localStorage.setItem('m3dBlack',String(ST.renderer||'?').slice(0,80))}catch(e){}
+  try{if(window.M3DV)M3DV.stop()}catch(e){}try{if(window.m3dApply)window.m3dApply()}catch(e){}
+  try{if(window.toast)window.toast("La 3D ne s'affiche pas sur ce poste : retour à l'affichage classique. Tu peux la réactiver dans Options 3D.")}catch(e){}}
 CV.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:0;transition:opacity .45s';
 
-var R=null;try{R=new T.WebGLRenderer({canvas:CV,alpha:false,antialias:!WEAK,powerPreference:'high-performance',preserveDrawingBuffer:false})}catch(e){ST.err='WebGL indisponible : '+e}
+var R=null;try{R=new T.WebGLRenderer({canvas:CV,alpha:false,antialias:!SOFT,powerPreference:'high-performance',preserveDrawingBuffer:false})}catch(e){ST.err='WebGL indisponible : '+e}
 if(!R){/* sans carte graphique : l'accueil reste en 2D, rien ne casse */
   window.M3DV={start:function(){},stop:function(){},free:function(){},setColor:function(){},look:function(){},car:function(){return null},cars:function(){return []},hasCar:function(){return null},theme:function(){},explode:function(){return false},inside:function(){return false},lite:function(){return qi>=2?'1':''},opens:function(){return []},cfg:CFG};
+  /* 3.6.3 : pas de 3D possible sur ce poste : affichage classique avec la voiture en photo (et plus un showroom vide) */
+  setTimeout(function(){try{localStorage.setItem('m3d','0');localStorage.setItem('m3dBlack','WebGL')}catch(e){}try{if(window.m3dApply)window.m3dApply()}catch(e){}try{if(window.toast)window.toast("La 3D n'est pas disponible sur ce poste : affichage classique.")}catch(e){}},300);
   window.__m3dOk=1;return}
 try{var gl0=R.getContext(),dx=gl0.getExtension('WEBGL_debug_renderer_info');ST.renderer=dx?gl0.getParameter(dx.UNMASKED_RENDERER_WEBGL):gl0.getParameter(gl0.RENDERER)}catch(e){}
 R.setPixelRatio(1);R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.4;R.autoClear=false;
@@ -121,7 +133,7 @@ function loadCar(id){if(!id||id===CAR&&carObj||loadingCar===id)return;loadingCar
     function(e){loadingCar=null;ST.err='voiture : '+e})}
 
 /* ---------- 3.6.2 : allègement au chargement (vaut pour toutes les voitures, sans refaire les packs) ---------- */
-function sanitize(root,faible){var MAXTEX=faible?512:1024,
+function sanitize(root,faible){var MAXTEX=faible?1024:2048,   /* 3.6.3 : 512 rendait phares, logos et calandre flous */
   CLES=['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap','alphaMap','clearcoatMap','clearcoatNormalMap','clearcoatRoughnessMap','specularIntensityMap','specularColorMap'];
   root.traverse(function(o){if(!o.isMesh)return;
     (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){if(!m||m.__san)return;m.__san=1;
@@ -290,7 +302,7 @@ function tick(){
 setInterval(tick,80);
 
 /* ---------- rendu à la demande ---------- */
-var raf=0,need=true,lastT=0,lastR=0,frames=0,t0=performance.now(),slow=0,W=0,H=0;
+var raf=0,need=true,lastT=0,lastR=0,frames=0,t0=performance.now(),slow=0,fast=0,shownAt=0,W=0,H=0;
 function dirty(){need=true;kick()}
 function kick(){if(!raf&&running)raf=requestAnimationFrame(loop)}
 function resize(){var r=box.getBoundingClientRect();if(!r.width)return;var dpr=Math.min(window.devicePixelRatio||1,2),q=QL[qi].pr;
@@ -306,9 +318,12 @@ function loop(now){raf=0;if(!running||document.hidden)return;
   var a=turnStep(dt),b=doors.step(now),c=camStep(now),d=look.step(now);
   if(!camState.t0&&camState.to==='R'&&!a&&!c)camApply(CAMS.R);
   turn.rotation.y=ang;
-  if(a||b||c||d||need){need=false;lastR=now;bgVis();knob.pos();R.clear();R.render(BS,BC);R.clear(false,true,false);R.render(S,cam);frames++}
+  if(a||b||c||d||need){need=false;lastR=now;bgVis();knob.pos();R.clear();R.render(BS,BC);R.clear(false,true,false);R.render(S,cam);frames++;if(chkN>0&&now-chkT>250){chkT=now;blackCheck()}}
   var el=now-t0;if(el>2000){ST.fps=Math.round(frames*1000/el);
-    if(rotating()&&pageVisible()){if(ST.fps<CFG.MIN_FPS)slow++;else slow=0;if(slow>=2&&qi<QL.length-1){qi++;ST.q=qi;slow=0;lsPut(QKEY,String(qi));applyQ()}}
+    if(rotating()&&pageVisible()&&now-shownAt>6000){   /* 3.6.3 : pas pendant le chargement ; et la netteté remonte quand le poste suit */
+      if(ST.fps<CFG.MIN_FPS){slow++;fast=0}else{slow=0;if(ST.fps>=CFG.MIN_FPS+12)fast++;else fast=0}
+      if(slow>=3&&qi<QL.length-1){qi++;ST.q=qi;slow=0;lsPut(QKEY,String(qi));applyQ()}
+      else if(fast>=4&&qi>0){qi--;ST.q=qi;fast=0;lsPut(QKEY,String(qi));applyQ()}}
     frames=0;t0=now}
   anim=a||b||c||d;if(anim||busy())raf=requestAnimationFrame(loop)}
 var anim=false;
@@ -369,7 +384,9 @@ window.M3DV={
   cfg:CFG};
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&running){resize();dirty()}});
 /* carte graphique perdue puis rendue par Android : on recharge la page (décor et voiture repartent proprement) */
-CV.addEventListener('webglcontextlost',function(e){e.preventDefault();ST.ctxLost=Date.now()},false);
+CV.addEventListener('webglcontextlost',function(e){e.preventDefault();ST.ctxLost=Date.now();lost3d();
+  /* si Android ne rend pas la carte graphique : on relance l'accueil une fois ; si ça recommence tout de suite, affichage classique */
+  setTimeout(function(){try{if(!R.getContext().isContextLost())return;var t=+(sessionStorage.getItem('m3dLostT')||0);if(Date.now()-t<60000){fail3d();return}sessionStorage.setItem('m3dLostT',String(Date.now()));location.reload()}catch(e){}},4000)},false);   /* 3.6.3 : showroom photo tout de suite au lieu du noir */
 CV.addEventListener('webglcontextrestored',function(){try{if(!sessionStorage.getItem('m3dCtx')){sessionStorage.setItem('m3dCtx','1');setTimeout(function(){sessionStorage.removeItem('m3dCtx')},20000);location.reload()}}catch(e){}},false);
 window.__m3dReup=function(){if(window.__m3dFreed){window.__m3dFreed=0;try{if(lsGet('m3d','0')==='1'&&document.getElementById('stage').getAttribute('data-page')==='home'&&!(window.__licLocked&&__licLocked()))M3DV.start()}catch(e){}}dirty()};
 window.__m3dDbg=function(){var ri=R.info||{},rr=ri.render||{},mm=ri.memory||{};return {calls:rr.calls,rtris:rr.triangles,geo:mm.geometries,tex:mm.textures,prog:ri.programs?ri.programs.length:0,meshes:ST.meshes,mergeMs:ST.mergeMs,ground:ST.ground,platY:PLAT_Y,gpu:GPU,weak:WEAK,mode:mode,mask:doors.mask,dive:dive,running:running,ang:+ang.toFixed(3),cam:camState.to,car:CAR,opens:opens(),fps:ST.fps,q:qi,tris:ST.tris,size:[W,H],err:ST.err,paint:paintMats.length,lt:[LT.head.length,LT.tail.length,LT.sig.length],col:paintMats[0]?'#'+paintMats[0].color.getHexString():''}};
