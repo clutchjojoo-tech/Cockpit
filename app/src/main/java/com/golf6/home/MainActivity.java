@@ -1434,6 +1434,7 @@ public class MainActivity extends Activity {
     private static final int REQ_FOND = 7711;
     private static final int REQ_EXPORT = 7712;
     private static final int REQ_IMPORT = 7713;
+    private static final int REQ_AVATAR = 7714;   // 3.6.4 : photo du profil
     private String exportEnAttente = null;
     private String fondSlot = "jour";
 
@@ -1758,6 +1759,40 @@ public class MainActivity extends Activity {
         }
     }
 
+    // 3.6.4 : photo du profil — recadrée en carré 256 px, renvoyée à la page en JPEG (data URL)
+    private void traiterAvatar(final Uri uri) {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String js = "window.onAvatar&&window.onAvatar('')";
+                try {
+                    BitmapFactory.Options o = new BitmapFactory.Options();
+                    o.inJustDecodeBounds = true;
+                    InputStream in = getContentResolver().openInputStream(uri);
+                    BitmapFactory.decodeStream(in, null, o);
+                    in.close();
+                    int ech = 1;
+                    while (Math.min(o.outWidth, o.outHeight) / (ech * 2) >= 512) ech *= 2;
+                    BitmapFactory.Options o2 = new BitmapFactory.Options();
+                    o2.inSampleSize = ech;
+                    in = getContentResolver().openInputStream(uri);
+                    Bitmap full = BitmapFactory.decodeStream(in, null, o2);
+                    in.close();
+                    if (full == null) throw new Exception("image");
+                    int w = full.getWidth(), h = full.getHeight(), c = Math.min(w, h);
+                    Bitmap crop = Bitmap.createBitmap(full, (w - c) / 2, (h - c) / 2, c, c);
+                    Bitmap fin = Bitmap.createScaledBitmap(crop, 256, 256, true);
+                    ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                    fin.compress(Bitmap.CompressFormat.JPEG, 85, bo);
+                    js = "window.onAvatar&&window.onAvatar('data:image/jpeg;base64," + Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP) + "')";
+                } catch (Throwable e) {
+                    // la page affiche un message
+                }
+                fondJs(js);
+            }
+        }).start();
+    }
+
     private void traiterFond(final Uri uri) {
         new Thread(new Runnable() {
             @Override
@@ -1843,6 +1878,8 @@ public class MainActivity extends Activity {
         final Uri uri = data.getData();
         if (req == REQ_FOND) {
             traiterFond(uri);
+        } else if (req == REQ_AVATAR) {
+            traiterAvatar(uri);
         } else if (req == REQ_EXPORT) {
             final String texte = exportEnAttente;
             exportEnAttente = null;
@@ -3216,6 +3253,24 @@ public class MainActivity extends Activity {
                         i.setType("image/*");
                         i.addCategory(Intent.CATEGORY_OPENABLE);
                         startActivityForResult(i, REQ_FOND);
+                    } catch (Exception e) {
+                        Toast.makeText(MainActivity.this, L("Aucun sélecteur de photos sur ce poste",
+                                "No photo picker on this unit"), Toast.LENGTH_LONG).show();
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void pickAvatar() {   // 3.6.4 : choisir la photo du profil
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                        i.setType("image/*");
+                        i.addCategory(Intent.CATEGORY_OPENABLE);
+                        startActivityForResult(i, REQ_AVATAR);
                     } catch (Exception e) {
                         Toast.makeText(MainActivity.this, L("Aucun sélecteur de photos sur ce poste",
                                 "No photo picker on this unit"), Toast.LENGTH_LONG).show();
