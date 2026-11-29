@@ -170,6 +170,7 @@ button:active{transform:scale(.97)}
 .tile .cpi svg{width:24px;height:24px}
 .tile.act{border-color:rgba(120,190,255,.7);box-shadow:0 8px 24px rgba(0,0,0,.22),0 0 0 1px rgba(120,190,255,.35),inset 0 1px 0 rgba(255,255,255,.18)}
 .tile.act::after{content:"";position:absolute;bottom:5px;left:50%;margin-left:-17px;width:34px;height:4px;border-radius:2px;background:var(--accent)}
+#homebar{display:none!important}   /* 3.6.5 : barre du bas retirée */
 #homebar{position:absolute;left:50%;margin-left:-135px;bottom:6px;width:270px;height:48px;display:flex;align-items:center;justify-content:center;z-index:4}
 #homebar i{display:block;width:260px;height:6px;border-radius:3px;background:rgba(255,255,255,.9);box-shadow:0 1px 8px rgba(0,0,0,.3)}
 #stage[data-page="apps"] #top,#stage[data-page="menu"] #top,
@@ -294,7 +295,7 @@ body.hideL #cardL,body.hideR #cardR,body.hideLt #lights{display:none!important}
 #cardS .spm{display:flex;gap:14px;font-size:calc(15px*var(--fz,1));color:var(--sub);margin-top:4px}
 
 /* 3.6.3 : petit lecteur (même thème) */
-#muS{position:absolute;left:460px;top:96px;width:360px;height:62px;padding:6px 8px 6px 7px;display:none;align-items:center;gap:10px;border-radius:31px;z-index:3;overflow:hidden;
+#muS{position:absolute;left:460px;top:170px;width:360px;height:62px;padding:6px 8px 6px 7px;display:none;align-items:center;gap:10px;border-radius:31px;z-index:3;overflow:hidden;
   background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05)),var(--card);border:1px solid rgba(255,255,255,.32);box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35)}
 body.showMs #muS{display:flex}
 #stage:not([data-page="home"]) #muS{display:none!important}body.parked #muS{display:none!important}
@@ -458,6 +459,7 @@ html,body{background:#000}
 .backBtn.rt svg{width:24px;height:24px}
 #p-menu .hdr,#p-apps .hdr,#p-veh .hdr{left:172px}
 .backBtn.pgHome{left:152px}
+#vehBgBtn{left:306px;z-index:5}
 .backBtn.rt.pgBack,.backBtn.rt.pgHome{padding:0 18px 0 12px;gap:6px}
 #p-menu .hdr,#p-apps .hdr{left:300px}
 #p-veh .backBtn{z-index:5}
@@ -741,7 +743,7 @@ body.dialOn #dial{display:block}
 body.lay2.dialOn #cardS{right:auto;left:22px}
 #dialImg{position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:radial-gradient(circle closest-side,#000 93%,transparent 100%);mask-image:radial-gradient(circle closest-side,#000 93%,transparent 100%)}
 #dialN{position:absolute;inset:0;width:100%;height:100%}
-#ndl{transform:translate(200px,200px) rotate(-124deg);transition:transform .45s cubic-bezier(.3,.9,.3,1)}
+#ndl{transform:translate(200px,200px) rotate(-124deg);transition:transform .22s cubic-bezier(.3,.9,.3,1)}
 #dV{position:absolute;left:0;right:0;top:37%;text-align:center;font-size:56px;font-weight:700;color:#fff;line-height:1;font-family:'sans-serif-condensed',Roboto,Arial,sans-serif;font-style:italic;text-shadow:0 0 14px rgba(255,255,255,.4)}
 #dO{position:absolute;left:0;right:0;text-align:center;font-size:17px;color:#fff;font-weight:500;letter-spacing:.5px}
 .dialGrid{display:none;grid-template-columns:repeat(8,1fr);gap:8px;padding:6px 0 14px}
@@ -919,6 +921,7 @@ body.m3dOn #m3d{display:block}
 #m3v img.glw{transition:opacity .25s}
 #m3dv{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none;opacity:1!important;transform:none!important;object-fit:cover}
 body.m3dOn #p-veh .tint{background:rgba(6,10,20,.32)}
+#p-veh.vBg{background-size:cover!important;background-position:center!important;background-color:#000}#p-veh.vBg .tint{background:rgba(6,10,20,.45)}#p-veh.vDef .tint{background:rgba(6,10,20,.12)}
 #m3btn{position:absolute;right:28px;top:100px;display:flex;align-items:center;gap:6px;z-index:5;height:56px;padding:0 6px;border-radius:28px;background:var(--tile);border:1px solid var(--stroke);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 #m3btn button{width:46px;height:46px;border-radius:50%;padding:0;background:none;border:0;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45));transition:transform .2s}
 #m3btn button img{width:100%;height:100%;object-fit:contain;display:block}
@@ -1445,7 +1448,7 @@ if(window.__freshBoot){(function(){var v=document.getElementById('introV');try{v
 <!-- VÉHICULE -->
 <section id="p-veh" class="page">
 <div class="tint"></div>
-<button class="backBtn rt pgBack" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Retour</button><button class="backBtn rt pgHome" data-go="home" aria-label="Accueil"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v9h12v-9"/></svg>Accueil</button>
+<button class="backBtn rt pgBack" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Retour</button><button class="backBtn rt pgHome" data-go="home" aria-label="Accueil"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v9h12v-9"/></svg>Accueil</button><button class="backBtn rt" id="vehBgBtn" type="button" aria-label="Changer le fond"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/></svg>Fond</button>
 <div class="gc" id="cardV">
 <div class="vr"><svg viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M14 9h2.5a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 0 3 0V8l-3-3M7 7h4"/></svg><span class="l">Carburant</span><span class="v na" data-k="fuel">Indisponible</span></div>
 <div class="vr"><img class="vIc" src="ic/vr_volt.webp" alt=""><span class="l">Batterie</span><span class="v na" data-k="volt">Indisponible</span></div>
@@ -1578,7 +1581,8 @@ if(window.__freshBoot){(function(){var v=document.getElementById('introV');try{v
 <div class="sr"><div class="l">Nuit, phares éteints</div><button class="mini bgp" data-slot="off">Choisir</button></div>
 <div class="txt" style="display:block;margin:0 8px 10px">Les photos que tu ne choisis pas sont déduites de celles que tu as choisies. Ces photos servent à l'accueil en 2D, quand la voiture 3D est coupée : le bouton des phares passe de phares éteints à phares allumés.</div>
 <div class="sr"><div class="l">Fond depuis mon téléphone<small>Choisis une photo ou un fond d'écran de ton téléphone et envoie-le sur le poste (accueil, verrouillage ou profils)</small></div><button class="mini" id="phBg" type="button">Afficher le code</button></div>
-<div class="sr" style="display:block"><div class="l">Galerie de fonds d'écran<small>Touche un fond pour l'utiliser en accueil, en écran de verrouillage ou pour l'écran des profils</small></div><div class="libG" id="libG"></div></div>
+<div class="sr"><div class="l">Fond de la page Véhicule<small>Derrière les infos de ta voiture : une photo pour le jour et une pour la nuit, ou un fond de la galerie ci-dessous</small></div><button class="mini" id="vehBgJ" type="button">Jour</button><button class="mini" id="vehBgN" type="button">Nuit</button><button class="mini" id="vehBgR" type="button">D'origine</button></div>
+<div class="sr" style="display:block"><div class="l">Galerie de fonds d'écran<small>Touche un fond pour l'utiliser en accueil, en écran de verrouillage, pour l'écran des profils ou la page Véhicule</small></div><div class="libG" id="libG"></div></div>
 <div class="sr"><div class="l">Ma photo en fond<small>Une image du poste ou d'une clé USB, recadrée en 16:9</small></div><button class="mini" id="bgReset">Retirer mes photos</button></div>
 <div class="sh">Image et animations</div>
 <div class="sr"><div class="l">Phares sur l'image<small>Change la photo de fond, sur le poste seulement</small></div><div class="seg" data-seg="lights"><button data-val="0">Éteints</button><button data-val="1">Allumés</button></div></div>
@@ -1784,7 +1788,7 @@ document.querySelectorAll('.si2[data-sec]').forEach(function(b){var k=SI[b.getAt
 <div id="lampInd"><svg viewBox="0 0 24 24"><path d="M14 6c4 0 7 2.7 7 6s-3 6-7 6c-1.5 0-2-1-2-2.5V8.5C12 7 12.5 6 14 6zM9 8H3M9 12H3M9 16H3"/></svg>Feux allumés</div>
 <div id="st">
 <button id="homeBtn" data-go="home" aria-label="Accueil"><svg viewBox="0 0 24 24" style="stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 11l8-7 8 7M6 10v9h12v-9"/></svg></button>
-<button id="tgTheme" type="button" aria-label="Jour ou nuit"><img class="tj" src="m3d/tg_jour.webp" alt=""><img class="tn" src="m3d/tg_nuit.webp" alt=""><span class="tgC"><img src="m3d/tg_sun.webp" alt=""><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/><path d="M17.5 3.5l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5zM20.5 8.5l.3.7.7.3-.7.3-.3.7-.3-.7-.7-.3.7-.3z"/></svg></span></button><button class="stB" id="hbPark" aria-label="Radar de stationnement"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M10 16.5v-9h3a3 3 0 0 1 0 6h-3"/></svg></button><button class="stB" id="hbProf" aria-label="Changer de profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c.9-3.4 3.8-5.2 7-5.2s6.1 1.8 7 5.2"/></svg></button><svg id="icBt" viewBox="0 0 24 24"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>
+<button id="tgTheme" type="button" aria-label="Jour ou nuit"><img class="tj" src="m3d/tg_jour2.webp" alt=""><img class="tn" src="m3d/tg_nuit2.webp" alt=""><span class="tgC"><img src="m3d/tg_sun.webp" alt=""><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/><path d="M17.5 3.5l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5zM20.5 8.5l.3.7.7.3-.7.3-.3.7-.3-.7-.7-.3.7-.3z"/></svg></span></button><button class="stB" id="hbPark" aria-label="Radar de stationnement"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M10 16.5v-9h3a3 3 0 0 1 0 6h-3"/></svg></button><button class="stB" id="hbProf" aria-label="Changer de profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c.9-3.4 3.8-5.2 7-5.2s6.1 1.8 7 5.2"/></svg></button><svg id="icBt" viewBox="0 0 24 24"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>
 <svg id="icWifi" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r=".8"/></svg>
 <span class="t" id="temp">--°C</span>
 </div>
@@ -2543,7 +2547,7 @@ document.querySelectorAll('.si2[data-sec]').forEach(function(b){var k=SI[b.getAt
 
 
   /* ===== Étape 8 : À propos, vitesse GPS, musique, raccourcis, luminosité auto, styles ===== */
-  var APP_VERSION='3.6.4';
+  var APP_VERSION='3.6.5';
   function updateAbout(){$('#aboutTxt').textContent=T('Version')+' '+APP_VERSION}
 
   /* Vitesse GPS */
@@ -2938,23 +2942,43 @@ document.querySelectorAll('.si2[data-sec]').forEach(function(b){var k=SI[b.getAt
     if(window.__bgSync)window.__bgSync();
   }
   function profBgApply(){var e=$('#prof'),u=get('profBg','');if(u==='photo'){try{u=A&&A.getBg?A.getBg('prof'):''}catch(x){u=''}}if(e)e.style.backgroundImage=u?'url('+u+')':''}
+  /* 3.6.5 : fond de la page Véhicule (galerie ou photo du poste) */
+  /* 3.6.5 : fond de la page Véhicule, une photo pour le jour et une pour la nuit (sinon celle de l'autre mode, sinon le fond d'origine) */
+  function vehDay(){return document.body.classList.contains('clair')}
+  function vehSrc(k){var u=get(k,'');if(u==='photo'){try{u=A&&A.getBg?A.getBg(k==='vehBgJ'?'vehj':'veh'):''}catch(x){u=''}}return u}
+  var vehCur=null;
+  function vehBgApply(){var e=$('#p-veh');if(!e)return;var d=vehDay(),u=d?(vehSrc('vehBgJ')||vehSrc('vehBg')):(vehSrc('vehBg')||vehSrc('vehBgJ'));if(!u)u='fond_veh_def.webp';
+    var key=(d?'j':'n')+'|'+(u.length>200?u.length+u.slice(-40):u);if(key===vehCur)return;vehCur=key;
+    e.style.backgroundImage='url('+u+')';e.classList.add('vBg');e.classList.toggle('vDef',u==='fond_veh_def.webp')}
+  window.vehBgApply=function(){vehCur=null;vehBgApply()};
+  window.vehBgPhoto=function(w){put(w==='vehj'?'vehBgJ':'vehBg','photo');vehCur=null;vehBgApply();toast(w==='vehj'?'Photo de jour de la page Véhicule changée':'Photo de nuit de la page Véhicule changée')};
+  function vehPick(w){if(A&&A.pickBackground)A.pickBackground(w);else toast('Photo impossible à charger')}
+  function vehReset(){put('vehBg','');put('vehBgJ','');vehCur=null;vehBgApply();toast('Fond de la page Véhicule d\'origine')}
+  function vehMenu(){var io=window.__infoOpen||infoOpen;io('Fond de la page Véhicule','<div class="note">'+T('Choisis une photo pour le jour et une pour la nuit. Elle change toute seule avec le mode jour/nuit. Tu peux aussi prendre un fond de la galerie dans Réglages › Style.')+'</div>',
+    [['☀️ Photo de jour',function(){$('#infoOv').classList.remove('on');vehPick('vehj')}],['🌙 Photo de nuit',function(){$('#infoOv').classList.remove('on');vehPick('veh')}],['Fond d\'origine',function(){$('#infoOv').classList.remove('on');vehReset()}]])}
+  window.__vehMenu=vehMenu;
+  (function(){var j=$('#vehBgJ'),n=$('#vehBgN'),r=$('#vehBgR');if(j)j.addEventListener('click',function(){vehPick('vehj')});if(n)n.addEventListener('click',function(){vehPick('veh')});if(r)r.addEventListener('click',vehReset);
+    var b=$('#vehBgBtn');if(b)b.addEventListener('click',vehMenu);
+    new MutationObserver(function(){vehBgApply()}).observe(document.body,{attributes:true,attributeFilter:['class']})})();
+  vehBgApply();
   window.profBgApply=profBgApply;window.profBgPhoto=function(){put('profBg','photo');profBgApply();toast('Fond des profils changé')};
   profBgApply();
   /* Galerie de fonds d'écran */
   (function(){
     var g=$('#libG');if(!g)return;
-    for(var i=0;i<20;i++)(function(i){
+    for(var i=0;i<25;i++)(function(i){
       var b=document.createElement('button');b.type='button';b.innerHTML='<img loading="lazy" src="fond_lib'+i+'_t.webp" alt="">';
       b.addEventListener('click',function(){libAsk(i)});g.appendChild(b);
     })(i);
     function libAsk(i){
       var o=document.createElement('div');o.className='ov on';
-      o.innerHTML='<div class="cb" style="width:620px;text-align:center"><img src="fond_lib'+i+'.webp" style="width:100%;border-radius:16px;display:block;margin-bottom:14px"><div class="ph">Utiliser ce fond</div><div class="row2" style="justify-content:center;position:static;gap:10px;flex-wrap:wrap"><button class="mini" data-w="x">Annuler</button><button class="mini" data-w="lock">Écran de verrouillage</button><button class="mini" data-w="home">Fond d\'accueil</button><button class="mini" data-w="prof">Écran des profils</button></div></div>';
+      o.innerHTML='<div class="cb" style="width:620px;text-align:center"><img src="fond_lib'+i+'.webp" style="width:100%;border-radius:16px;display:block;margin-bottom:14px"><div class="ph">Utiliser ce fond</div><div class="row2" style="justify-content:center;position:static;gap:10px;flex-wrap:wrap"><button class="mini" data-w="x">Annuler</button><button class="mini" data-w="lock">Écran de verrouillage</button><button class="mini" data-w="home">Fond d\'accueil</button><button class="mini" data-w="prof">Écran des profils</button><button class="mini" data-w="veh">Page Véhicule</button></div></div>';
       $('#stage').appendChild(o);
       o.addEventListener('click',function(e){
         var w=e.target.getAttribute&&e.target.getAttribute('data-w');if(!w&&e.target!==o)return;
         o.remove();
         if(w==='prof'){put('profBg','fond_lib'+i+'.webp');profBgApply();toast('Fond des profils changé');return}
+        if(w==='veh'){put(document.body.classList.contains('clair')?'vehBgJ':'vehBg','fond_lib'+i+'.webp');window.vehBgApply();toast(document.body.classList.contains('clair')?'Fond de jour de la page Véhicule changé':'Fond de nuit de la page Véhicule changé');return}
         if(w==='home'||w==='lock'){if(A&&A.useLibBg)A.useLibBg('fond_lib'+i+'.webp',w);else toast('Fond impossible à charger')}
       });
     }
@@ -3865,6 +3889,15 @@ document.querySelectorAll('.si2[data-sec]').forEach(function(b){var k=SI[b.getAt
 
   /* Nouveautés */
   var NEWS=[
+    ['Appui long sur un widget','Garde le doigt appuyé sur un widget de l\'accueil : il se déplace tout de suite, sans passer par les réglages.'],
+    ['Bouton jour/nuit','Nouveau look, et il se déplace et se redimensionne comme un widget (appui long).'],
+    ['Fond de la page Véhicule','Nouveau fond derrière les infos de ta voiture. Touche « Fond » en haut de la page : une photo pour le jour, une pour la nuit.'],
+    ['Nouvelles icônes','Nouvelles icônes Véhicule et Apps dans le dock. Le + n\'apparaît plus qu\'avec un appui long sur le dock.'],
+    ['Applis installées','Une appli que tu installes sur le poste apparaît tout de suite dans Cockpit.'],
+    ['Carte GPS',"Nouveau widget : une carte qui suit ta voiture, avec ta vitesse et ta direction. Ajoute-le dans Modifier l'écran d'accueil › Autres widgets. Touche-le pour changer le zoom."],
+    ['Fond du dock réglable','Dans les options du dock (appui long) : rends la barre derrière les applis transparente, ou plus foncée.'],
+    ['Menu Options 3D','Le menu passe maintenant au-dessus de tous les widgets.'],
+    ['Infos voiture en direct','Régime moteur et vitesse lus beaucoup plus vite avec la prise OBD : presque plus de décalage. Avec la prise branchée, la vitesse vient directement de la voiture au lieu du GPS.'],
     ['Night Shift','Des couleurs plus chaudes le soir, plus douces pour les yeux. Dans le centre de contrôle ou dans Réglages, à la main ou automatiquement la nuit.'],
     ['Dock qui se cache','Option du dock : il se cache tout seul et ressort quand tu glisses le doigt depuis le bord de l\'écran.'],
     ['Dynamic Island','Une pilule en haut de l\'écran montre la musique en cours. Touche-la pour l\'ouvrir et changer de morceau. Elle affiche aussi ton alerte de vitesse.'],
@@ -4234,7 +4267,7 @@ document.querySelectorAll('.si2[data-sec]').forEach(function(b){var k=SI[b.getAt
       var f=Math.max(0,Math.min(1,v/(UNIT==='imperial'?160:260)));
       ndE.style.transform='translate(200px,200px) rotate('+(-124+248*f)+'deg)'}
     var o=odoVal();if(o!==dLast||!dLo){dLast=o;var t=o.toLocaleString(locale()).replace(/,/g,' ')+(UNIT==='imperial'?' mi':' km');if(t!==dLo){dLo=t;doE.textContent=t}}
-  },350);
+  },150);
   function numPrompt(title,hint,cur,cb){
     infoOpen(title,'<div class="note" style="font-size:18px">'+T(hint)+'</div><input id="numIn" class="vIn" type="number" inputmode="numeric" value="'+cur+'" style="width:100%;margin-top:6px">',
       [['Enregistrer',function(){var v=parseFloat($('#numIn').value);if(isFinite(v))cb(v);$('#infoOv').classList.remove('on')}]]);
@@ -4262,8 +4295,8 @@ document.querySelectorAll('.si2[data-sec]').forEach(function(b){var k=SI[b.getAt
   });
   applyFonts();
 
-  var STDW={cardL:['Infos voiture',1],cardR:['Météo',.8],cardT:['Trajet',1],cardS:['Compteur',1],muW:['Musique',1],muS:['Musique (petit)',1],trW:['Trajet en direct',1],plW:['Plaque',1],ident:['Logo et modèle',1]};   /* 3.6.4 : le bloc logo + modèle se déplace et se réduit comme un widget */
-  var CWT={sty:['Style'],clock:['Horloge'],compass:['Boussole'],note:['Note'],chrono:['Chrono'],vmax:['Vitesse max']};
+  var STDW={cardL:['Infos voiture',1],cardR:['Météo',.8],cardT:['Trajet',1],cardS:['Compteur',1],muW:['Musique',1],muS:['Musique (petit)',1],trW:['Trajet en direct',1],plW:['Plaque',1],ident:['Logo et modèle',1],tgTheme:['Bouton jour/nuit',1]};   /* 3.6.4 : le bloc logo + modèle se déplace et se réduit comme un widget */
+  var CWT={sty:['Style'],gps:['Carte GPS'],clock:['Horloge'],compass:['Boussole'],note:['Note'],chrono:['Chrono'],vmax:['Vitesse max']};
   var wpos={},cws=[],edSel='';
   try{wpos=JSON.parse(get('wpos','{}'))||{}}catch(e){wpos={}}
   try{cws=JSON.parse(get('cws','[]'))||[]}catch(e){cws=[]}
@@ -4294,8 +4327,9 @@ window.__cardSDef=function(){try{var e=wEl('cardS');if(!e)return;var o=wpos.card
   function wEnsure(id){var o=wpos[id]=wpos[id]||{};if(o.x===undefined){var n=wNow(id);o.x=n.x;o.y=n.y;wApply(id)}return o}
   function wAllIds(){return Object.keys(STDW).concat(cws.map(function(c){return c.id}))}
   function cwBuild(c){
-    var e=wEl(c.id);if(!e){e=document.createElement('div');e.className='gc cw'+(c.t==='compass'?' cwC':'');e.id=c.id;(window.__hw||stage).appendChild(e);
+    var e=wEl(c.id);if(!e){e=document.createElement('div');e.className='gc cw'+(c.t==='compass'?' cwC':'')+(c.t==='gps'?' cwG':'');e.id=c.id;(window.__hw||stage).appendChild(e);
       if(c.t==='sty'){e.className='gc cw cwS'+((c.g==='wt'||c.g==='dk'||c.g==='cw'||(c.g==='wx'&&c.i<9))?' cwW':'');e.setAttribute('data-g',c.g);e.innerHTML=window.__styHTML?window.__styHTML(c.g,c.i):''}
+      else if(c.t==='gps'){if(window.__gpsW)window.__gpsW(e)}
       else if(c.t==='clock')e.innerHTML='<div class="cwT">--:--</div><small></small>';
       else if(c.t==='compass')e.innerHTML='<svg class="cp" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/><g class="cpn"><path d="M50 10L58 50L50 44L42 50z" fill="#ff4d4d"/><path d="M50 90L58 50L50 56L42 50z" fill="#fff"/></g><text x="50" y="9" font-size="10" fill="#fff" text-anchor="middle">N</text></svg><small>--</small>';
       else if(c.t==='note')e.innerHTML='<div class="cwT" style="font-size:20px;font-weight:500;line-height:1.25;max-height:84px;overflow:hidden"></div><small>Touche pour écrire</small>';
@@ -4312,6 +4346,7 @@ window.__cardSDef=function(){try{var e=wEl('cardS');if(!e)return;var o=wpos.card
     if(c.t==='note'){infoOpen('Note','<textarea id="nTx" style="width:100%;height:150px;border-radius:14px;background:rgba(255,255,255,.1);color:#fff;border:1px solid var(--stroke);padding:12px;font-size:20px;font-family:inherit">'+(c.txt||'').replace(/</g,'&lt;')+'</textarea>',[['Enregistrer',function(){c.txt=$('#nTx').value;wSave();$('#infoOv').classList.remove('on')}]]);setTimeout(function(){var t=$('#nTx');if(t)t.focus()},300)}
     else if(c.t==='chrono'){var a=ev.target.getAttribute&&ev.target.getAttribute('data-a');if(a==='rz'){chr.on=0;chr.acc=0}else if(a==='go'){if(chr.on){chr.acc+=Date.now()-chr.on;chr.on=0}else chr.on=Date.now()}}
     else if(c.t==='vmax'){put('vmax','0')}
+    else if(c.t==='gps'){if(window.__gpsTap)window.__gpsTap(wEl(c.id))}
   }
   (function(){var o=wpos['cwp_dk'];if(o&&o.y!==undefined&&o.y<20){o.y=22;o.x=Math.max(o.x,46);wSave()}})();
   function cwUpdate(){
@@ -4328,7 +4363,7 @@ window.__cardSDef=function(){try{var e=wEl('cardS');if(!e)return;var o=wpos.card
   }
   var _sg5=window.setGps;
   window.setGps=function(kmh,b,alt){_sg5(kmh,b,alt);window.__brg=b;window.__spd=kmh;if(kmh>(parseFloat(get('vmax','0'))||0))put('vmax',String(Math.round(kmh)))};
-  setInterval(function(){if(cws.length&&window.__homeLive())cwUpdate()},500);
+  setInterval(function(){if(cws.length&&window.__homeLive())cwUpdate()},250);
   cws.forEach(cwBuild);
   /* 3.6.3 : un widget parti hors de l'écran (bug du lecteur musique 3.6.2) revient à sa place d'origine */
   Object.keys(STDW).forEach(function(id){var o=wpos[id];if(o&&o.x!==undefined&&(o.x<-40||o.y<-40||o.x>1240||o.y>700)){delete o.x;delete o.y;delete o.s}});
@@ -4352,6 +4387,7 @@ window.__cardSDef=function(){try{var e=wEl('cardS');if(!e)return;var o=wpos.card
   $('#edBtn').addEventListener('click',function(){go('home');edOn(true)});
   $('#edOpen2').addEventListener('click',function(){go('home');edOn(true)});
   $('#edDone').addEventListener('click',function(){edOn(false)});
+  window.__wLP={on:edOn,sel:edSelect,ids:wAllIds,ens:wEnsure,apply:wApply,clamp:wClamp,save:wSave,el:wEl};   /* 3.6.5 : appui long sur un widget */
   $('#edMinus').addEventListener('click',function(){if(!edSel)return;var o=wEnsure(edSel);o.s=Math.max(.4,Math.round(((o.s||1)-.1)*10)/10);wClamp(edSel,o);wApply(edSel)});
   $('#edPlus').addEventListener('click',function(){if(!edSel)return;var o=wEnsure(edSel);o.s=Math.min(1.8,Math.round(((o.s||1)+.1)*10)/10);wClamp(edSel,o);wApply(edSel)});
   $('#edHide').addEventListener('click',function(){
@@ -5038,7 +5074,7 @@ window.__cardSDef=function(){try{var e=wEl('cardS');if(!e)return;var o=wpos.card
       sec('Génériques');Object.keys(SPD).forEach(function(k){if(SPD[k].g==='g')it(k,SPD[k].f,SPD[k].n)});
       sec('Anciens');DIALKEYS.forEach(function(k){it(k,'dial_'+k+'.webp',k.toUpperCase())});
     }else if(persTab==='plus'){
-      var IC={clock:'🕒',compass:'🧭',note:'📝',chrono:'⏱️',vmax:'🏁'},h='<div class="pSec">'+T('Petits widgets')+'</div>';
+      var IC={gps:'🗺️',clock:'🕒',compass:'🧭',note:'📝',chrono:'⏱️',vmax:'🏁'},h='<div class="pSec">'+T('Petits widgets')+'</div>';
       Object.keys(CWT).forEach(function(k){if(k!=='sty')h+='<button class="pIt pAdd" data-add="'+k+'"><span class="pEm">'+(IC[k]||'＋')+'</span><small>'+T(CWT[k][0])+'</small><i class="pPlus">+</i></button>'});
       var hid=Object.keys(STDW).filter(function(id){return wpos[id]&&wpos[id].h});
       if(hid.length){h+='<div class="pSec">'+T('Widgets retirés')+'</div>';hid.forEach(function(id){h+='<button class="pIt pAdd" data-back="'+id+'"><span class="pEm">↩</span><small>'+T(STDW[id][0])+'</small><i class="pPlus">+</i></button>'})}
@@ -5125,7 +5161,7 @@ window.__cardSDef=function(){try{var e=wEl('cardS');if(!e)return;var o=wpos.card
         cw:{cur:curSty('cw'),items:CWI.map(function(o){return {f:'cw/'+o[1]+'.webp',n:T(o[0])}})},
         wx:{cur:curSty('wx'),items:WXR.map(function(o){return {f:'wx/'+o[1]+'.webp',n:T(o[0])}}).concat([{f:'wx_bg4.webp',n:T('Classique')}])},
         rad:{s:radN(),car:+get('radCar','2'),styles:RNAMES.map(function(n,i){return {f:'rn_'+i+'.webp',n:T(n)}}),cars:CN.map(function(n,i){return {f:'car_'+('0'+i).slice(-2)+'.webp',n:T(n)}})},
-        bgs:19,wheels:27,halos:PF_HALO,profiles:pf.map(function(p){return {id:p.id,name:p.name,wheel:p.wheel,halo:p.halo,lock:p.lock}}),prof:get('profCur','')};
+        bgs:25,wheels:27,halos:PF_HALO,profiles:pf.map(function(p){return {id:p.id,name:p.name,wheel:p.wheel,halo:p.halo,lock:p.lock}}),prof:get('profCur','')};
     };
     window.phoneLayout=function(){
       var out=[],hw=document.getElementById('hw'),base=(hw||stage).getBoundingClientRect(),sc=base.width/1280||1;
@@ -5144,7 +5180,7 @@ window.__cardSDef=function(){try{var e=wEl('cardS');if(!e)return;var o=wpos.card
         else if(a==='auto'){put('m3dAuto',o.v?'1':'0');if(window.__o3paint)__o3paint()}
         else if(a==='lights'){var l=$('#lights');if(l&&l.classList.contains('on')!==!!o.v)l.click()}
         else if(a==='doors'){if(window.M3DV&&!!window.__m3dExp!==!!o.v)M3DV.explode();if(window.__o3paint)__o3paint()}
-        else if(a==='bg'){var i=parseInt(o.i,10);if(!(i>=0&&i<20))return {ok:false};if(o.w==='prof'){put('profBg','fond_lib'+i+'.webp');profBgApply();toast('Fond des profils changé')}else if(A&&A.useLibBg)A.useLibBg('fond_lib'+i+'.webp',o.w==='lock'?'lock':'home')}
+        else if(a==='bg'){var i=parseInt(o.i,10);if(!(i>=0&&i<25))return {ok:false};if(o.w==='prof'){put('profBg','fond_lib'+i+'.webp');profBgApply();toast('Fond des profils changé')}else if(A&&A.useLibBg)A.useLibBg('fond_lib'+i+'.webp',o.w==='lock'?'lock':'home')}
         else if(a==='w'){var id=o.id;if(!wEl(id))return {ok:false};var w=wEnsure(id);if(o.x!=null){w.x=Math.round(o.x);w.y=Math.round(o.y);wClamp(id,w)}if(o.ds)w.s=Math.max(.4,Math.min(1.8,Math.round(((w.s||1)+o.ds)*10)/10));if(o.op!=null)w.op=Math.max(.2,Math.min(1,o.op));if(o.h!=null)w.h=o.h?1:0;wApply(id);wSave()}
         else if(a==='profile'){var p={id:o.id||('p'+Date.now().toString(36)),name:String(o.name||'').slice(0,14),wheel:/^\d\d$/.test(o.wheel)?o.wheel:'00',halo:PF_HALO.indexOf(o.halo)>=0?o.halo:PF_HALO[0],lock:o.lock==='code'&&/^\d{4}$/.test(o.code||'')?'code':o.lock==='scan'?'scan':'none',code:/^\d{4}$/.test(o.code||'')?o.code:''};
           pfStore(p);put('profCur',p.id);put('wheel',p.wheel);put('profHalo',p.halo);try{localStorage.setItem('profOk','1')}catch(e){}
@@ -5296,7 +5332,7 @@ var loading=false,COLS=['#c9cdd3','#f2f3f5','#1b1d22','#5d636c','#1f4fa8','#b312
 function load(src,cb){var e=document.createElement('script');e.src=src;e.onload=function(){cb()};e.onerror=function(){cb()};document.body.appendChild(e)}
 function apply(){var hasC=!!(window.CockpitLook&&CockpitLook.car&&CockpitLook.car());var on=g('m3d','0')==='1'&&hasC;if(window.__homeCard)setTimeout(window.__homeCard,0);document.body.classList.toggle('m3dOn',on);if(window.__o3paint)setTimeout(window.__o3paint,0);var want=g('m3d','0')==='1';var sw=document.getElementById('swM3d');if(sw)sw.classList.toggle('on',want);var b3=document.getElementById('m3b3d');if(b3)b3.classList.toggle('on',want);if(!on){window.__m3dExp=false;['m3bExp','m3bIn'].forEach(function(i){var e=document.getElementById(i);if(e)e.classList.remove('on')})}
   if(on){if(window.M3DV)M3DV.start();else if(!loading&&window.__introGate&&window.__introGate(apply)){}else if(!loading){loading=true;var L=['m3d/three.min.js','m3d/m3live.js'];(function nx(){if(!L.length){loading=false;if(window.M3DV&&g('m3d','0')==='1')M3DV.start();return}load(L.shift(),nx)})()}}
-  else if(window.M3DV)M3DV.stop()}
+  else if(window.M3DV){M3DV.stop();/* 3.6.5 : 3D coupée depuis 15 s : la voiture est retirée de la mémoire (elle revient en rallumant la 3D) */clearTimeout(window.__m3dFreeT);window.__m3dFreeT=setTimeout(function(){if(g('m3d','0')!=='1'&&!document.body.classList.contains('m3dOn')){try{M3DV.free&&M3DV.free()}catch(e){}}},15000)}}
 window.m3dApply=apply;
 var sww=document.getElementById('swM3dW');function dw(){if(sww)sww.classList.toggle('on',g('m3dWarn','0')==='1')}if(sww)sww.addEventListener('click',function(){p('m3dWarn',g('m3dWarn','0')==='1'?'0':'1');dw()});dw();
 var sw=document.getElementById('swM3d');if(sw)sw.addEventListener('click',function(){if(!(window.CockpitLook&&CockpitLook.car())){var on=g('m3d','0')!=='1';p('m3d',on?'1':'0');apply();if(on&&window.__carPanel)window.__carPanel();return}p('m3d',g('m3d','0')==='1'?'0':'1');apply()});
@@ -5596,6 +5632,8 @@ body.lite #cc{background:rgba(40,46,64,.97)!important}body.lite .ov{background:r
 /* 3.6.2 : au-dessus de la page d'accueil (sinon l'appui tombait dans le vide), mais sous le menu Options 3D quand il est ouvert */
 #trW{z-index:3;pointer-events:auto}
 #stage:has(#o3.on) #trW{z-index:auto;pointer-events:none}
+/* 3.6.5 : menu Options 3D ouvert : toute la page d'accueil passe au-dessus des widgets (lecteurs, montres, météo, boussole…) */
+#hw:has(#o3.on) #p-home{z-index:50}
 #stage:not([data-page="home"]) #trW{display:none!important}
 #trW.trOp{background:rgba(12,20,40,calc(.75*var(--trOp,1)))!important;border-color:rgba(255,255,255,calc(.16*var(--trOp,1)))!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.clair #trW.trOp{background:rgba(255,255,255,calc(.8*var(--trOp,1)))!important}
@@ -5862,9 +5900,11 @@ body.dkSide.dk2On:not(.m3dOn):not(.persOn) #hw{transform-origin:0 0;translate:va
 body.dkSide.dk2On:not(.m3dOn):not(.persOn) #hw>#bg,body.dkSide.dk2On:not(.m3dOn):not(.persOn) #hw>#scrim,body.dkSide.dk2On:not(.m3dOn):not(.persOn) #hw>#amb{transform-origin:0 0;scale:calc(1 / var(--dkK,1));translate:calc(var(--dkX,0px) / var(--dkK,1) * -1) calc(var(--dkY,0px) / var(--dkK,1) * -1)}
 body.dkSide.dk2On:not(.m3dOn):not(.persOn) #hw>#homebar{opacity:0}body.dk2On:not(.m3dOn) #tiles{display:none}
 #dk2 .dkB{position:relative;display:flex;align-items:flex-end;gap:var(--g);padding:10px 14px;border-radius:calc(var(--s)*.42 + 8px);
-  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.07) 55%,rgba(255,255,255,.12));backdrop-filter:blur(22px) saturate(175%);-webkit-backdrop-filter:blur(22px) saturate(175%);
-  border:1px solid rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(255,255,255,.14),0 14px 40px rgba(0,0,0,.45);transition:padding .3s cubic-bezier(.34,1.56,.64,1)}
-#dk2 .dkB::before{content:"";position:absolute;inset:1px 12% auto;height:42%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0));pointer-events:none}
+  background:linear-gradient(180deg,rgba(255,255,255,calc(.22*var(--dkO,1))),rgba(255,255,255,calc(.07*var(--dkO,1))) 55%,rgba(255,255,255,calc(.12*var(--dkO,1))));backdrop-filter:blur(calc(22px*var(--dkO,1))) saturate(calc(100% + 75%*var(--dkO,1)));-webkit-backdrop-filter:blur(calc(22px*var(--dkO,1))) saturate(calc(100% + 75%*var(--dkO,1)));
+  border:1px solid rgba(255,255,255,calc(.34*var(--dkO,1)));box-shadow:inset 0 1px 0 rgba(255,255,255,calc(.6*var(--dkO,1))),inset 0 -1px 0 rgba(255,255,255,calc(.14*var(--dkO,1))),0 14px 40px rgba(0,0,0,calc(.45*var(--dkO,1)));transition:padding .3s cubic-bezier(.34,1.56,.64,1)}
+#dk2 .dkB::before{content:"";position:absolute;inset:1px 12% auto;height:42%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0));pointer-events:none;opacity:var(--dkO,1)}
+/* 3.6.5 : opacité de la barre réglable (au-delà de 100 % : verre plus sombre et plus couvrant) */
+#dk2.dkDk .dkB{background:linear-gradient(180deg,rgba(30,36,48,calc(var(--dkK2,0)*.75)),rgba(14,18,26,calc(var(--dkK2,0)*.8))),linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.07) 55%,rgba(255,255,255,.12))}
 #dk2.dkV .dkB{flex-direction:column;align-items:center}
 #dk2 .dkI{position:relative;width:var(--s);height:var(--s);flex:none;border:0;padding:0;background:none;transform-origin:50% 100%;transition:transform .22s cubic-bezier(.34,1.56,.64,1),margin .22s cubic-bezier(.34,1.56,.64,1);touch-action:none}
 #dk2.dkV.dkPL .dkI{transform-origin:0 50%}#dk2.dkV.dkPR .dkI{transform-origin:100% 50%}#dk2.dkPT .dkI{transform-origin:50% 0}
@@ -5875,6 +5915,7 @@ body.dkSide.dk2On:not(.m3dOn):not(.persOn) #hw>#homebar{opacity:0}body.dk2On:not
 #dk2.dkHid.dkPT .dkB{transform:translateY(-150%)}#dk2.dkHid.dkPL .dkB{transform:translateX(-150%)}#dk2.dkHid.dkPR .dkB{transform:translateX(150%)}
 #dk2 .dkC{position:absolute;inset:0;border-radius:var(--r);overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.35)}
 #dk2.dkRd .dkC{border-radius:50%}
+#dk2 .dkC.dkIm{background:transparent}#dk2 .dkC.dkIm img{transform:scale(1.04)}#dk2.dkRd .dkC.dkIm img{transform:scale(1.18)}
 #dk2 .dkC img{width:100%;height:100%;object-fit:cover;display:block}
 #dk2 .dkC svg{width:58%;height:58%;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #dk2 .dkC::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0) 46%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);pointer-events:none}
@@ -5907,16 +5948,17 @@ body.dkSide.dk2On:not(.m3dOn):not(.persOn) #hw>#homebar{opacity:0}body.dk2On:not
 #dkOpt{position:absolute;left:50%;top:18px;transform:translate(-50%,-12px);z-index:95;display:none;align-items:center;gap:16px;padding:10px 12px 10px 18px;border-radius:22px;color:#fff;
   background:linear-gradient(180deg,rgba(40,46,60,.96),rgba(22,26,36,.97));backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);border:1px solid rgba(255,255,255,.22);box-shadow:0 18px 50px rgba(0,0,0,.5);opacity:0;transition:opacity .2s,transform .35s cubic-bezier(.34,1.56,.64,1)}
 #dkOpt.on{display:flex}#dkOpt.vis{opacity:1;transform:translate(-50%,0)}
-#dkOpt .og{display:flex;align-items:center;gap:8px}#dkOpt .og>span{font-size:13px;color:#aab4c6;font-weight:600;margin-right:2px}
+#dkOpt .og{display:flex;align-items:center;gap:6px}
+#dkOpt{gap:11px!important;padding:9px 10px 9px 14px!important}#dkOpt .sg button{min-width:36px!important;padding:0 8px!important}#dkOpt .og>span{font-size:13px;color:#aab4c6;font-weight:600;margin-right:2px;white-space:nowrap}
 #dkOpt .sg{display:flex;padding:3px;border-radius:12px;background:rgba(255,255,255,.08)}
 #dkOpt .sg button{height:36px;min-width:40px;padding:0 10px;border:0;border-radius:9px;background:none;color:#d4dae6;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center}
 #dkOpt .sg button.on{background:#f4f6fb;color:#0d1018}#dkOpt .sg button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
-#dkOpt input[type=range]{width:120px;accent-color:#6fb1ff;height:24px}
+#dkOpt input[type=range]{width:84px;accent-color:#6fb1ff;height:24px}
 #dkOpt .ok{height:40px;padding:0 20px;border:0;border-radius:20px;background:#2f7bff;color:#fff;font-size:15px;font-weight:700}
 #dkOpt .rs{white-space:nowrap;height:40px;padding:0 14px;border:0;border-radius:20px;background:rgba(255,255,255,.1);color:#d4dae6;font-size:14px;font-weight:600}
 /* choix d'une appli à ajouter */
 #dkPk{position:absolute;inset:0;z-index:96;display:none;align-items:center;justify-content:center;background:rgba(6,8,12,.45);opacity:0;transition:opacity .2s}
-#dkPk.on{display:flex}#dkPk.vis{opacity:1}
+#dkPk.on{display:flex}#dkPk.vis{opacity:1}#dkPk:not(.vis){pointer-events:none}   /* 3.6.5 : pendant la fermeture, le choix des applis ne bloque plus les appuis */
 #dkPk .pb{width:860px;max-height:600px;display:flex;flex-direction:column;border-radius:30px;color:#fff;background:linear-gradient(180deg,rgba(44,50,64,.82),rgba(20,24,34,.9));backdrop-filter:blur(30px) saturate(170%);-webkit-backdrop-filter:blur(30px) saturate(170%);border:1px solid rgba(255,255,255,.2);box-shadow:0 30px 80px rgba(0,0,0,.55);transform:scale(.94);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
 #dkPk.vis .pb{transform:none}
 #dkPk .ph{display:flex;align-items:center;gap:14px;padding:22px 26px 12px}#dkPk .ph b{flex:1;font-size:26px;font-weight:700;letter-spacing:-.4px}
@@ -6177,16 +6219,17 @@ body.nsOn #nsOv{opacity:var(--nsK,.22)}
   function lp(k,v){try{localStorage.setItem(k,v)}catch(e){}}
   var IN={ /* raccourcis Cockpit : mêmes actions que les anciens boutons du bas */
     '@carplay':{l:'CarPlay',bg:'linear-gradient(160deg,#5ee08a,#1fb24d)',g:'<circle cx="12" cy="12" r="8.5"/><path d="M10 8.5v7l6-3.5z" fill="#fff" stroke="none"/>',fx:1},
-    '@veh':{l:'Véhicule',bg:'linear-gradient(160deg,#5ac8fa,#1d6fe0)',g:'<path d="M5 16v-3.5l1.8-4.6A2 2 0 0 1 8.7 6.6h6.6a2 2 0 0 1 1.9 1.3L19 12.5V16"/><path d="M4 16h16v2.2H4z"/><circle cx="7.6" cy="13.4" r=".9"/><circle cx="16.4" cy="13.4" r=".9"/>'},
-    '@apps':{l:'Apps',bg:'linear-gradient(160deg,#7d7aff,#4b3fd8)',g:'<rect x="4.5" y="4.5" width="6" height="6" rx="1.6"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.6"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.6"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.6"/>'},
+    '@veh':{l:'Véhicule',im:'ic_veh2.webp',bg:'linear-gradient(160deg,#5ac8fa,#1d6fe0)',g:'<path d="M5 16v-3.5l1.8-4.6A2 2 0 0 1 8.7 6.6h6.6a2 2 0 0 1 1.9 1.3L19 12.5V16"/><path d="M4 16h16v2.2H4z"/><circle cx="7.6" cy="13.4" r=".9"/><circle cx="16.4" cy="13.4" r=".9"/>'},
+    '@apps':{l:'Apps',im:'ic_apps2.webp',bg:'linear-gradient(160deg,#7d7aff,#4b3fd8)',g:'<rect x="4.5" y="4.5" width="6" height="6" rx="1.6"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.6"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.6"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.6"/>'},
     '@set':{l:'Réglages',bg:'linear-gradient(160deg,#a6adb8,#5d6470)',g:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',fx:1}};
-  var DEF={on:1,items:['@veh','@apps'],pos:'b',shape:'sq',size:62,tint:0,hide:0};
+  var DEF={on:1,items:['@veh','@apps'],pos:'b',shape:'sq',size:62,tint:0,hide:0,op:100};
   var C;try{C=Object.assign({},DEF,JSON.parse(ls('dk2','{}')||'{}'))}catch(e){C=Object.assign({},DEF)}
   if(!Array.isArray(C.items))C.items=DEF.items.slice();
   function save(){lp('dk2',JSON.stringify(C))}
   var APPS={},RUN={};
   function app(p){return APPS[p]}
-  function info(k){if(IN[k])return {l:T(IN[k].l),h:'<div class="dkC" style="background:'+IN[k].bg+'"><svg viewBox="0 0 24 24">'+IN[k].g+'</svg></div>'};
+  function info(k){if(IN[k]&&IN[k].im)return {l:T(IN[k].l),h:'<div class="dkC dkIm"><img src="'+IN[k].im+'" alt="" draggable="false"></div>'};   /* 3.6.5 : nouvelles icônes Véhicule et Apps */
+    if(IN[k])return {l:T(IN[k].l),h:'<div class="dkC" style="background:'+IN[k].bg+'"><svg viewBox="0 0 24 24">'+IN[k].g+'</svg></div>'};
     var a=app(k),l=a?a.l:k.split('.').pop(),ini=(l||'?').slice(0,1).toUpperCase();
     return {l:l,h:a&&a.i?'<div class="dkC"><img src="'+a.i+'" alt="" draggable="false"></div>':'<div class="dkC" style="background:linear-gradient(160deg,#58627a,#2c3344)"><b style="font-size:calc(var(--s)*.42);color:#fff">'+ini+'</b></div>'}}
   var D=$('#dk2'),BX=D.querySelector('.dkB');
@@ -6194,14 +6237,16 @@ body.nsOn #nsOv{opacity:var(--nsK,.22)}
   function esc(t){return String(t).replace(/[<>&"]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]})}
   function icon(k,cls){var i=info(k);return '<button class="dkI'+(cls?' '+cls:'')+(RUN[k]?' run':'')+'" data-k="'+esc(k)+'" type="button">'+i.h+'<span class="dkL">'+esc(i.l)+'</span><i class="dkD"></i><span class="dkX"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></span></button>'}
   function draw(){var v=C.pos==='l'||C.pos==='r';D.className=(v?'dkV ':'')+'dkP'+C.pos.toUpperCase()+(C.shape==='rd'?' dkRd':'')+(C.tint?' dkTint':'')+(edit?' dkEd':'')+(C.hide&&hid&&!edit?' dkHid':'');
-    var s=Math.max(46,Math.min(84,+C.size||62)),n=list().length+2,room=v?640:(C.pos==='t'?topGap().w:1180),need=n*(s*1.18)+34;if(need>room)s=Math.max(34,Math.floor((room-34)/(n*1.18)));   /* trop d'icônes : le dock rétrécit pour tenir dans l'écran */
+    var s=Math.max(46,Math.min(84,+C.size||62)),n=list().length+(edit?2:1),room=v?640:(C.pos==='t'?topGap().w:1180),need=n*(s*1.18)+34;if(need>room)s=Math.max(34,Math.floor((room-34)/(n*1.18)));   /* trop d'icônes : le dock rétrécit pour tenir dans l'écran */
+    var op=C.op==null?100:Math.max(0,Math.min(200,+C.op));D.style.setProperty('--dkO',String(Math.min(op,100)/100));D.style.setProperty('--dkK2',String(Math.max(0,op-100)/100));D.classList.toggle('dkDk',op>100);
     D.style.setProperty('--s',s+'px');D.style.setProperty('--r',Math.round(s*.24)+'px');D.style.setProperty('--g',Math.round(s*.18)+'px');
-    BX.innerHTML=list().map(function(k){return icon(k,IN[k]&&IN[k].fx?'fx':'')}).join('')+icon('@add','dkAdd')+'<i class="dkSep"></i>'+icon('@set','fx');
-    var ad=BX.querySelector('.dkAdd .dkC');if(ad){ad.style.background='';ad.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg>'}BX.querySelector('.dkAdd .dkL').textContent=T('Ajouter');
+    /* 3.6.5 : le + n'apparaît qu'en mode modification (appui long) */
+    BX.innerHTML=list().map(function(k){return icon(k,IN[k]&&IN[k].fx?'fx':'')}).join('')+(edit?icon('@add','dkAdd'):'')+'<i class="dkSep"></i>'+icon('@set','fx');
+    var ad=BX.querySelector('.dkAdd .dkC');if(ad){ad.style.background='';ad.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg>';BX.querySelector('.dkAdd .dkL').textContent=T('Ajouter')}
     place();setTimeout(room,0)}
   /* dock en haut : il se met entre l'heure (à gauche) et les boutons jour/nuit, parking, profil… (à droite) */
   function topGap(){var c=document.getElementById('clock'),d=document.getElementById('date'),st=document.getElementById('st');
-    var l=Math.max(c?c.offsetLeft+c.offsetWidth:240,d?d.offsetLeft+d.offsetWidth:240)+22,r=(st&&st.offsetWidth?st.offsetLeft:1060)-22;return {l:l,w:Math.max(200,r-l)}}
+    var l=Math.max(c?c.offsetLeft+c.offsetWidth:240,d?d.offsetLeft+d.offsetWidth:240)+22,r=(st&&st.offsetWidth?st.offsetLeft:1060)-22;var tg=document.getElementById('tgTheme');if(tg&&tg.parentNode&&tg.parentNode.id==='hw'&&tg.offsetTop<100&&tg.offsetLeft>l)r=Math.min(r,tg.offsetLeft-22);return {l:l,w:Math.max(200,r-l)}}
   function place(){var st=document.getElementById('stage')||document.body;if(D.parentNode!==st)st.appendChild(D);
     D.style.left=D.style.top=D.style.right=D.style.bottom='';D.style.transform='';
     if(C.pos==='b'){D.style.left='50%';D.style.bottom='40px';D.style.transform='translateX(-50%)'}
@@ -6263,7 +6308,8 @@ body.nsOn #nsOv{opacity:var(--nsK,.22)}
     if(!edit&&e.buttons)mag(e.clientX,e.clientY)});
   function end(e){clearTimeout(lp0);var wasLp=lp0===null;lp0=null;
     if(drag){drag.style.translate='';drag.classList.remove('drag','mv');drag=null;act=null;return}
-    var b=at(e.clientX,e.clientY);unmag();
+    unmag();var b=(moved<14&&act)?act:at(e.clientX,e.clientY);   /* 3.6.5 : le doigt n'a pas bougé : c'est l'icône touchée au départ (l'effet loupe décalait les icônes, le + ratait parfois) */
+    if(b&&!b.isConnected){var bk=b.getAttribute('data-k');b=BX.querySelector('.dkI[data-k="'+bk.replace(/"/g,'\\"')+'"]')}
     var hit=document.elementFromPoint(e.clientX,e.clientY);if(edit){if(b&&hit&&hit.closest&&hit.closest('.dkX')){remove(b.getAttribute('data-k'))}else if(b&&b.classList.contains('dkAdd'))pick();act=null;return}
     if(b&&!(wasLp&&moved<14&&act===b&&false))launch(b);act=null}
   BX.addEventListener('pointerup',function(e){if(lp0===null&&!edit&&!drag&&moved<14&&act){/* appui long : mode modif déjà lancé */}end(e)});
@@ -6289,7 +6335,8 @@ body.nsOn #nsOv{opacity:var(--nsK,.22)}
   function opts(on){if(!on){O.classList.remove('vis');setTimeout(function(){if(!edit)O.classList.remove('on')},250);return}
     O.innerHTML='<div class="og"><span>'+T('Position')+'</span>'+seg('pos',C.pos,[['b',ar('<path d="M7 16.5h10" stroke-width="2.6"/>')],['t',ar('<path d="M7 7.5h10" stroke-width="2.6"/>')],['l',ar('<path d="M7.5 7v10" stroke-width="2.6"/>')],['r',ar('<path d="M16.5 7v10" stroke-width="2.6"/>')]])+'</div>'+
       '<div class="og"><span>'+T('Icônes')+'</span>'+seg('shape',C.shape,[['sq','<svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="4"/></svg>'],['rd','<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></svg>']])+'</div>'+
-      '<div class="og"><span>'+T('Taille')+'</span><input type="range" min="46" max="84" step="2" value="'+C.size+'"></div>'+
+      '<div class="og"><span>'+T('Taille')+'</span><input type="range" data-r="size" min="46" max="84" step="2" value="'+C.size+'"></div>'+
+      '<div class="og"><span>'+T('Fond')+'</span><input type="range" data-r="op" min="0" max="200" step="5" value="'+(C.op==null?100:C.op)+'"></div>'+
       '<div class="og"><span>'+T('Teintées')+'</span>'+seg('tint',C.tint?1:0,[[0,T('Non')],[1,T('Oui')]])+'</div>'+
       '<div class="og"><span>'+T('Se cache')+'</span>'+seg('hide',C.hide?1:0,[[0,T('Non')],[1,T('Oui')]])+'</div>'+
       '<button class="rs" type="button">'+T('Par défaut')+'</button><button class="ok" type="button">'+T('Terminé')+'</button>';
@@ -6299,7 +6346,7 @@ body.nsOn #nsOv{opacity:var(--nsK,.22)}
     if(b.classList.contains('rs')){C=Object.assign({},DEF,{items:DEF.items.slice()});save();draw();opts(true);return}
     var g=b.closest('.sg');if(!g)return;var o=g.getAttribute('data-o'),v=b.getAttribute('data-v');
     if(o==='tint')C.tint=v==='1'?1:0;else if(o==='hide'){C.hide=v==='1'?1:0;hid=false}else C[o]=v;save();draw();opts(true);room()});
-  O.addEventListener('input',function(e){if(e.target.type==='range'){C.size=+e.target.value;save();draw()}});
+  O.addEventListener('input',function(e){if(e.target.type==='range'){if(e.target.getAttribute('data-r')==='op')C.op=+e.target.value;else C.size=+e.target.value;save();draw()}});
   document.addEventListener('pointerdown',function(e){if(edit&&!e.target.closest('#dk2,#dkOpt,#dkPk'))stopEdit()},true);
   /* ---- ajouter une appli ---- */
   var P=$('#dkPk'),PG=P.querySelector('.pg'),PQ=P.querySelector('input');
@@ -6310,8 +6357,8 @@ body.nsOn #nsOv{opacity:var(--nsK,.22)}
     h+='<div class="sec">'+T('Applications')+'</div>';
     h+=L.length?L.map(function(a){return '<button class="pa" data-k="'+esc(a.p)+'"'+(have.indexOf(a.p)>=0?' disabled':'')+'>'+info(a.p).h+'<span>'+esc(a.l)+'</span></button>'}).join(''):'<div class="sec" style="text-transform:none;letter-spacing:0;font-size:15px">'+T('La liste des applis arrive…')+'</div>';
     PG.innerHTML=h}
-  function pick(){PQ.value='';pkDraw();P.classList.add('on');requestAnimationFrame(function(){P.classList.add('vis')});if(A&&A.requestApps&&!Object.keys(APPS).length)try{A.requestApps()}catch(e){}}
-  function pkClose(){P.classList.remove('vis');setTimeout(function(){P.classList.remove('on')},220)}
+  function pick(){if(P.classList.contains('vis'))return;clearTimeout(P.__t);PQ.value='';pkDraw();P.classList.add('on');requestAnimationFrame(function(){P.classList.add('vis')});if(A&&A.requestApps)try{A.requestApps()}catch(e){}}
+  function pkClose(){P.classList.remove('vis');clearTimeout(P.__t);P.__t=setTimeout(function(){P.classList.remove('on')},220)}
   P.querySelector('.ph button').addEventListener('click',pkClose);P.addEventListener('click',function(e){if(e.target===P)pkClose()});
   PQ.addEventListener('input',pkDraw);
   PG.addEventListener('click',function(e){var b=e.target.closest('.pa');if(!b||b.disabled)return;C.items.push(b.getAttribute('data-k'));save();draw();pkClose();
@@ -6324,5 +6371,138 @@ body.nsOn #nsOv{opacity:var(--nsK,.22)}
 })();
 </script>
 
+<style>
+/* 3.6.5 : widget Carte GPS (même taille que le cadre Infos voiture) */
+.cw.cwG{width:333px;height:236px;padding:0;display:block;overflow:hidden;text-align:left}
+.cwG .gM{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:#141a24}
+body.clair .cwG .gM{background:#e6e9ee}
+.cwG .leaflet-container{background:transparent;font-family:inherit;cursor:inherit}
+.cwG .leaflet-control-attribution{background:rgba(0,0,0,.35)!important;color:rgba(255,255,255,.6)!important;font-size:8px!important;line-height:12px;padding:0 5px!important;border-radius:6px 0 0 0}
+.cwG .leaflet-control-attribution a{color:inherit!important;text-decoration:none}
+.cwG .leaflet-bottom.leaflet-right{right:12px;bottom:6px}.cwG .leaflet-control-attribution{border-radius:6px!important}
+body.clair .cwG .leaflet-control-attribution{background:rgba(255,255,255,.55)!important;color:rgba(0,0,0,.55)!important}
+.cwG .gSh{position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 40px 40px -30px rgba(0,0,0,.45),inset 0 -50px 40px -34px rgba(0,0,0,.5);z-index:500}
+body.clair .cwG .gSh{box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),inset 0 40px 40px -30px rgba(255,255,255,.5),inset 0 -50px 40px -34px rgba(255,255,255,.55)}
+.cwG .gHd{position:absolute;left:14px;top:11px;z-index:600;display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.cwG .gHd svg{width:16px;height:16px;fill:none;stroke:#6fb1ff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.cwG .gFt{position:absolute;left:12px;bottom:10px;z-index:600;display:flex;align-items:baseline;gap:6px;padding:5px 11px;border-radius:14px;background:rgba(14,18,26,.72);border:1px solid rgba(255,255,255,.14);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.cwG .gFt b{font-size:22px;font-weight:700;line-height:1}.cwG .gFt span{font-size:12px;color:#aab4c6;font-weight:600}
+body.clair .cwG .gHd{color:#111;text-shadow:0 1px 3px rgba(255,255,255,.8)}
+body.clair .cwG .gFt{background:rgba(255,255,255,.8);border-color:rgba(0,0,0,.08);color:#111}body.clair .cwG .gFt span{color:#5b6476}
+.cwG .gWait{position:absolute;inset:0;z-index:550;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:rgba(255,255,255,.75);background:rgba(10,14,20,.35);text-align:center;padding:0 30px}
+body.clair .cwG .gWait{color:rgba(0,0,0,.6);background:rgba(255,255,255,.35)}
+.cwG.fix .gWait{display:none}
+.gArr{width:44px;height:44px;margin:-22px 0 0 -22px;position:relative}
+.gArr i{position:absolute;inset:6px;border-radius:50%;background:rgba(47,123,255,.22);animation:gPl 2.2s ease-out infinite}
+.gArr svg{position:absolute;inset:0;width:44px;height:44px;transition:transform .5s ease;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+@keyframes gPl{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.6);opacity:0}}
+</style>
+<script>
+/* 3.6.5 : widget Carte GPS. Fond de carte CARTO (données OpenStreetMap), chargé seulement si le widget est sur l'accueil */
+(function(){
+  var ld=false,cbs=[],pos=null,brg=0,kmh=0,maps=[],zoomI=0,ZM=[16,14,18];
+  function T(t){try{return window.TT?TT(t):t}catch(e){return t}}
+  function $$(q){return Array.prototype.slice.call(document.querySelectorAll(q))}
+  function imp(){try{return localStorage.getItem('unit')==='imperial'}catch(e){return false}}
+  function compass(b){var L=(localStorage.getItem('lang')||'fr'),w=/^(fr|es|it|pt)/.test(L)?'O':'W';return ['N','NE','E','SE','S','S'+w,w,'N'+w][Math.round(((b%360)+360)%360/45)%8]}
+  function need(cb){if(window.L){cb();return}cbs.push(cb);if(ld)return;ld=true;
+    var k=document.createElement('link');k.rel='stylesheet';k.href='leaflet.css';document.head.appendChild(k);
+    var sc=document.createElement('script');sc.src='leaflet.js';sc.onload=function(){var a=cbs;cbs=[];a.forEach(function(f){try{f()}catch(e){}})};document.head.appendChild(sc)}
+  function day(){return document.body.classList.contains('clair')}
+  function url(){return 'https://{s}.basemaps.cartocdn.com/'+(day()?'rastertiles/voyager':'dark_all')+'/{z}/{x}/{y}{r}.png'}
+  var ARR='<i></i><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="13" fill="#2f7bff" stroke="#fff" stroke-width="3"/><path d="M22 13.5l6 13-6-3.2-6 3.2z" fill="#fff"/></svg>';
+  function start(){
+    if(pos)return pos;
+    try{var w=JSON.parse(localStorage.getItem('gpsLast')||'null');if(w)return {la:w[0],lo:w[1],old:1}}catch(e){}
+    return {la:48.8566,lo:2.3522,old:1}}
+  function build(e){
+    if(e.__g)return;e.__g=1;
+    e.innerHTML='<div class="gM"></div><div class="gSh"></div><div class="gHd"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'+T('Carte GPS')+'</div><div class="gWait">'+T('Recherche du GPS…')+'</div><div class="gFt"><b>--</b><span>km/h</span></div>';
+    need(function(){
+      var p=start(),m=L.map(e.querySelector('.gM'),{zoomControl:false,dragging:false,touchZoom:false,doubleClickZoom:false,scrollWheelZoom:false,boxZoom:false,keyboard:false,tap:false,fadeAnimation:true,zoomSnap:.5,attributionControl:true});
+      m.attributionControl.setPrefix(false);
+      var t=L.tileLayer(url(),{subdomains:'abcd',maxZoom:19,detectRetina:false,attribution:'© OpenStreetMap © CARTO',keepBuffer:1,updateWhenIdle:true});t.addTo(m);
+      var mk=L.marker([p.la,p.lo],{icon:L.divIcon({className:'',html:'<div class="gArr">'+ARR+'</div>',iconSize:[0,0]}),interactive:false}).addTo(m);
+      m.setView([p.la,p.lo],ZM[zoomI]);
+      var o={e:e,m:m,t:t,mk:mk,day:day()};maps.push(o);paint(o,true)})}
+  function paint(o,now){
+    var e=o.e;if(!document.body.contains(e)){maps.splice(maps.indexOf(o),1);try{o.m.remove()}catch(x){}return}
+    if(day()!==o.day){o.day=day();o.t.setUrl(url())}
+    e.classList.toggle('fix',!!pos);
+    spd(o);
+    if(!pos)return;
+    var ll=[pos.la,pos.lo];o.mk.setLatLng(ll);
+    var sv=o.mk.getElement&&o.mk.getElement();if(sv){var g=sv.querySelector('svg');if(g)g.style.transform='rotate('+(brg>=0?brg:0)+'deg)'}
+    var z=ZM[zoomI];if(zoomI===0)z=kmh>90?14.5:kmh>50?15.5:16.5;
+    try{if(now||Math.abs(o.m.getZoom()-z)>=.5)o.m.setView(ll,z,{animate:!now});else o.m.panTo(ll,{animate:true,duration:.6,easeLinearity:1})}catch(x){}}
+  function all(now){if(window.__homeLive&&!window.__homeLive()&&!document.body.classList.contains('persOn'))return;maps.slice().forEach(function(o){paint(o,now)})}
+  window.__gpsW=build;
+  window.__gpsTap=function(){zoomI=(zoomI+1)%ZM.length;all(true);if(window.toast)toast(T(['Zoom automatique','Vue large','Vue rapprochée'][zoomI]))};
+  var lastSave=0;
+  window.setPos=function(la,lo,acc){if(!isFinite(la)||!isFinite(lo)||(la===0&&lo===0))return;pos={la:la,lo:lo};
+    var n=Date.now();if(n-lastSave>60000){lastSave=n;try{localStorage.setItem('gpsLast',JSON.stringify([+la.toFixed(5),+lo.toFixed(5)]))}catch(e){}}
+    all(false)};
+  function spd(o){var e=o.e,v=imp()?kmh*.621371:kmh,on=pos&&kmh>=3;e.querySelector('.gFt b').textContent=on?String(Math.round(v)):(pos?'0':'--');e.querySelector('.gFt span').textContent=(imp()?'mph':'km/h')+(on?' · '+compass(brg):'')}
+  var sg=window.setGps;window.setGps=function(k,b,a){var r=sg?sg.apply(this,arguments):undefined;kmh=+k||0;if(b>=0&&kmh>=3)brg=b;maps.forEach(function(o){try{spd(o)}catch(x){}});return r};
+  /* widgets déjà sur l'accueil au démarrage */
+  function scan(){$$('.cw.cwG').forEach(function(e){build(e)})}
+  scan();setTimeout(scan,1500);
+  /* le fond de carte suit le mode jour/nuit */
+  new MutationObserver(function(){maps.forEach(function(o){if(day()!==o.day){o.day=day();o.t.setUrl(url())}})}).observe(document.body,{attributes:true,attributeFilter:['class']});
+  /* un widget qui change de taille (Personnaliser) : la carte se recalcule */
+  setInterval(function(){maps.forEach(function(o){var r=o.e.getBoundingClientRect();var k=Math.round(r.width)+'x'+Math.round(r.height);if(k!==o.k){o.k=k;try{o.m.invalidateSize(false)}catch(x){}}})},2000);
+})();
+</script>
+<style>
+/* 3.6.5 : nouveau bouton jour/nuit, déplaçable et redimensionnable comme un widget */
+#hw>#tgTheme{position:absolute;left:var(--tgX,812px);top:var(--tgY,26px);z-index:4;pointer-events:auto;margin:0!important;height:48px!important;transform-origin:0 0}
+#stage:not([data-page="home"]) #hw>#tgTheme{display:none!important}
+#tgTheme .tgC{display:none!important}
+#tgTheme img{height:48px!important;width:auto!important;display:none!important}
+#tgTheme.day img.tj,#tgTheme:not(.day) img.tn{display:block!important}
+#tgTheme img{filter:drop-shadow(0 3px 8px rgba(0,0,0,.35))}
+</style>
+<script>
+(function(){var tg=document.getElementById('tgTheme'),hw=document.getElementById('hw'),st=document.getElementById('stage');if(!tg||!hw||!st)return;
+  try{var r=tg.getBoundingClientRect(),s=st.getBoundingClientRect(),k=s.width/1280||1;if(r.width){hw.style.setProperty('--tgX',Math.round((r.left-s.left)/k-12)+'px');hw.style.setProperty('--tgY',Math.round((r.top-s.top)/k)+'px')}}catch(e){}
+  hw.appendChild(tg);if(window.__wApplyId)window.__wApplyId('tgTheme');
+  if(document.body.classList.contains('edit'))tg.classList.add('mv')})();
+</script>
+<script>
+/* 3.6.5 : appui long sur n'importe quel widget de l'accueil : passe en mode modification et le widget suit le doigt tout de suite */
+(function(){var W=null,tm=null,st=document.getElementById('stage'),dr=null,x0=0,y0=0;
+  function free(){var b=document.body.classList;if(b.contains('edit')||b.contains('persOn'))return false;if(!st||st.getAttribute('data-page')!=='home')return false;
+    if(document.querySelector('.ov.on,#infoOv.on,#prof.on,#pers.on,#cc.on,#dkPk.on'))return false;try{if(localStorage.getItem('setup')!=='1')return false}catch(e){}return true}
+  function hit(t){W=window.__wLP;if(!W)return '';var ids=W.ids();while(t&&t!==document.body){if(t.id&&ids.indexOf(t.id)>=0)return t.offsetParent===null?'':t.id;if(t.id==='dk2'||t.id==='dkOpt')return '';t=t.parentElement}return ''}
+  function sc(){var r=st.getBoundingClientRect();return r.width/1280||1}
+  document.addEventListener('pointerdown',function(e){clearTimeout(tm);dr=null;if(!free())return;var id=hit(e.target);if(!id)return;x0=e.clientX;y0=e.clientY;
+    tm=setTimeout(function(){tm=null;if(!free())return;W.on(true);W.sel(id);var o=W.ens(id);dr={id:id,sx:x0,sy:y0,x:o.x,y:o.y};try{navigator.vibrate&&navigator.vibrate(18)}catch(er){}
+      var el=W.el(id);if(el){el.classList.add('lpPop');setTimeout(function(){el.classList.remove('lpPop')},260)}},550)},true);
+  document.addEventListener('pointermove',function(e){if(tm&&Math.abs(e.clientX-x0)+Math.abs(e.clientY-y0)>12){clearTimeout(tm);tm=null}
+    if(!dr)return;var k=sc(),o=W.ens(dr.id);o.x=Math.round(dr.x+(e.clientX-dr.sx)/k);o.y=Math.round(dr.y+(e.clientY-dr.sy)/k);W.clamp(dr.id,o);W.apply(dr.id);e.preventDefault()},true);
+  function up(){clearTimeout(tm);tm=null;if(dr){dr=null;W.save()}}
+  document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);
+  document.addEventListener('contextmenu',function(e){if(tm||dr)e.preventDefault()},true);
+})();
+</script>
+<style>.lpPop{animation:lpPop .26s ease}@keyframes lpPop{50%{filter:brightness(1.25)}}</style>
+<script>
+/* 3.6.5 : moins de décalage. Quand la prise OBD répond, la vitesse vient de la voiture (instantanée)
+   au lieu du GPS (environ 1 s de retard) ; le GPS reste la source sans prise OBD. */
+(function(){
+  var sg=window.setGps,oT=0,oK=null,lastPush=0;
+  if(!sg)return;
+  function fresh(){return oK!=null&&Date.now()-oT<2500}
+  window.setGps=function(kmh,b,alt){
+    if(b==null)b=window.__brg||0;if(alt==null)alt=window.__alt!=null?window.__alt:-9999;
+    if(fresh())kmh=oK;
+    return sg.call(window,kmh,b,alt)};
+  var on=window.onObd;
+  window.onObd=function(o){var r=on&&on.apply(this,arguments);
+    if(o&&o.kmh!=null){oK=+o.kmh;oT=Date.now();var n=Date.now();
+      if(n-lastPush>=120){lastPush=n;try{window.setGps(oK)}catch(e){}}}
+    return r};
+})();
+</script>
 </body>
 </html>

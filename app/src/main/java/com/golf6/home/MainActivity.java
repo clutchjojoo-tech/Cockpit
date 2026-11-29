@@ -287,8 +287,34 @@ public class MainActivity extends Activity {
             registerReceiver(recepteurEcran, f);
         } catch (Exception e) {
             recepteurEcran = null;
+        }        // 3.6.5 : une appli installée ou supprimée apparaît tout de suite dans Cockpit
+        try {
+            recepteurApps = new BroadcastReceiver() {
+                @Override
+                public void onReceive(Context c, Intent i) {
+                    handler.removeCallbacks(rafraichirApps);
+                    handler.postDelayed(rafraichirApps, 1500);
+                }
+            };
+            IntentFilter fa = new IntentFilter();
+            fa.addAction(Intent.ACTION_PACKAGE_ADDED);
+            fa.addAction(Intent.ACTION_PACKAGE_REMOVED);
+            fa.addAction(Intent.ACTION_PACKAGE_REPLACED);
+            fa.addAction(Intent.ACTION_PACKAGE_CHANGED);
+            fa.addDataScheme("package");
+            registerReceiver(recepteurApps, fa);
+        } catch (Exception e) {
+            recepteurApps = null;
         }
     }
+
+    private BroadcastReceiver recepteurApps;
+    private final Runnable rafraichirApps = new Runnable() {
+        @Override
+        public void run() {
+            try { envoyerApps(); } catch (Exception e) { }
+        }
+    };
 
     // Cache les barres du système pour utiliser tout l'écran.
     @SuppressWarnings("deprecation")
@@ -676,6 +702,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         obdArreter();
+        try { if (recepteurApps != null) unregisterReceiver(recepteurApps); } catch (Exception e) { }
         if (tel != null) tel.arreter();
         handler.removeCallbacksAndMessages(null);
         if (tts != null) {
@@ -1156,7 +1183,7 @@ public class MainActivity extends Activity {
                 if (b == '>') break;
                 sb.append((char) b);
             } else {
-                Thread.sleep(15);
+                Thread.sleep(3);   // 3.6.5 : réponse lue plus tôt (avant 15 ms)
             }
         }
         return sb.toString().replace("SEARCHING...", "").replaceAll("[\\s\\x00]", "").toUpperCase(Locale.ROOT);
@@ -1246,14 +1273,30 @@ public class MainActivity extends Activity {
                 if (v0.matches(".*[0-9]+\\.?[0-9]*V.*")) js.put("RV");
                 obdSupp = js.toString();
                 obdLireDtc();
+                // 3.6.5 : moins de délai. Temps d'attente adaptatif rapide, et « 1 réponse attendue »
+                // (la prise rend la main dès la réponse du calculateur au lieu d'attendre la fin du délai).
+                try { obdCmd("ATAT2", 1000); } catch (Exception e) { }
+                String suf = "";
+                if (lus.contains(0x0C) || lus.contains(0x0D)) {
+                    String tp = lus.contains(0x0C) ? "0C" : "0D";
+                    try { if (obdOctets(obdCmd("01" + tp + "1", 1500), "41" + tp, 1) != null) suf = "1"; } catch (Exception e) { }
+                }
+                // régime et vitesse à chaque tour, les autres valeurs (lentes) une à la fois chacune leur tour
+                final List<Integer> vite = new ArrayList<>(), lent = new ArrayList<>();
+                for (int p : lus) { if (p == 0x0C || p == 0x0D) vite.add(p); else lent.add(p); }
+                int li = 0;
                 obdSetEtat("ok");
                 long dtcT = System.currentTimeMillis(), rvT = 0;
                 while (obdRun) {
                     JSONObject o = new JSONObject();
                     double kmh = -1;
-                    for (int p : lus) {
+                    final List<Integer> tour = new ArrayList<>(vite);
+                    if (!lent.isEmpty()) { tour.add(lent.get(li % lent.size())); li++; }
+                    // au premier tour, tout est lu pour remplir les infos tout de suite
+                    if (li == 1) { tour.clear(); tour.addAll(lus); }
+                    for (int p : tour) {
                         String h = String.format(Locale.ROOT, "%02X", p);
-                        String rr = obdCmd("01" + h, 2500);
+                        String rr = obdCmd("01" + h + suf, 2500);
                         if (rr.contains("UNABLETOCONNECT") || rr.contains("CANERROR")) throw new Exception("voiture");
                         int nb = (p == 0x0C || p == 0x5E) ? 2 : 1;
                         int[] x = obdOctets(rr, "41" + h, nb);
@@ -1283,7 +1326,8 @@ public class MainActivity extends Activity {
                     }
                     if (now - dtcT > 300000) { dtcT = now; obdLireDtc(); obdSetEtat("ok"); }
                     obdJs("window.onObd&&window.onObd(" + o.toString() + ")");
-                    obdDormir(400);
+                    // 3.6.5 : plus de pause de 400 ms entre deux lectures (petite respiration seulement)
+                    try { Thread.sleep(o.length() > 0 ? 20 : 300); } catch (InterruptedException e) { break; }
                 }
             } catch (Throwable e) {
                 obdFermer();
@@ -1531,7 +1575,7 @@ public class MainActivity extends Activity {
 
     // ---------- Cockpit 3.0 — phase 2 : outils de sauvegarde complète ----------
 
-    private static final String[] PHOTOS_SAUV = {"fond_jour.jpg", "fond_on.jpg", "fond_off.jpg", "fond_lock.jpg", "fond_prof.jpg"};
+    private static final String[] PHOTOS_SAUV = {"fond_jour.jpg", "fond_on.jpg", "fond_off.jpg", "fond_lock.jpg", "fond_prof.jpg", "fond_veh.jpg", "fond_vehj.jpg"};
     private static final int SAUV_GARDER = 3;
 
     private File dossierSauvegardes() {
@@ -1825,6 +1869,11 @@ public class MainActivity extends Activity {
                     Bitmap crop = Bitmap.createBitmap(full, (w - cw) / 2, (h - ch) / 2, cw, ch);
                     Bitmap fin = Bitmap.createScaledBitmap(crop, 1280, 720, true);
                     String slot = fondSlot;
+                    if ("veh".equals(slot) || "vehj".equals(slot)) {   // page Véhicule : photo de nuit (veh) ou de jour (vehj)
+                        enregistrerFond(fin, "fond_" + slot + ".jpg", 1f, 1f, 1f);
+                        fondJs("window.vehBgPhoto&&window.vehBgPhoto('" + slot + "')");
+                        return;
+                    }
                     enregistrerFond(fin, "fond_" + slot + ".jpg", 1f, 1f, 1f);
                     SharedPreferences.Editor ed = prefs.edit();
                     ed.putBoolean("bg_u_" + slot, true);
@@ -1966,8 +2015,10 @@ public class MainActivity extends Activity {
                             alerteDeclenchee = false;
                         }
                     }
+                    // 3.6.5 : position aussi, pour le widget Carte GPS
                     final String js = String.format(Locale.US,
-                            "window.setGps && window.setGps(%.1f,%.0f,%.0f)", v, b, alt);
+                            "window.setGps && window.setGps(%.1f,%.0f,%.0f);window.setPos && window.setPos(%.6f,%.6f,%.0f)",
+                            v, b, alt, l.getLatitude(), l.getLongitude(), l.hasAccuracy() ? l.getAccuracy() : -1f);
                     web.post(new Runnable() {
                         @Override
                         public void run() {
@@ -1988,7 +2039,7 @@ public class MainActivity extends Activity {
                 public void onProviderDisabled(String provider) {
                 }
             };
-            lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, gpsListener);
+            lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 500L, 0f, gpsListener);   // 3.6.5 : 500 ms (avant 1 s)
         } catch (SecurityException e) {
             // Pas de permission de localisation : le widget affiche « -- ».
         } catch (Exception e) {
@@ -3240,7 +3291,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void pickBackground(final String slot) {
-            if ("jour".equals(slot) || "on".equals(slot) || "off".equals(slot)) {
+            if ("jour".equals(slot) || "on".equals(slot) || "off".equals(slot) || "veh".equals(slot) || "vehj".equals(slot)) {   // 3.6.5 : « veh » = fond de la page Véhicule
                 fondSlot = slot;
             } else {
                 fondSlot = "jour";
@@ -3298,6 +3349,8 @@ public class MainActivity extends Activity {
             if ("off".equals(which)) return lireFondBase64("fond_off.jpg");
             if ("lock".equals(which)) return lireFondBase64("fond_lock.jpg");
             if ("prof".equals(which)) return lireFondBase64("fond_prof.jpg");
+            if ("veh".equals(which)) return lireFondBase64("fond_veh.jpg");
+            if ("vehj".equals(which)) return lireFondBase64("fond_vehj.jpg");
             return "";
         }
 
