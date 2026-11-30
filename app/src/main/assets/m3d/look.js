@@ -4,17 +4,19 @@
 (function(){
 'use strict';
 var SHOWROOMS=[
-  /* id, nom affiché, moment, image, couleur des LED, intensité des LED */
-  {id:'actuel_nuit',nom:'Actuel',moment:'nuit',img:'m3d/sr/actuel_nuit.webp',led:'#1e6ffe',gain:1},
-  {id:'rouge_nuit',nom:'Rouge',moment:'nuit',img:'m3d/sr/rouge_nuit.webp',led:'#ff1915',gain:1},
-  {id:'rose_nuit',nom:'Rose',moment:'nuit',img:'m3d/sr/rose_nuit.webp',led:'#ff1797',gain:1},
-  {id:'orange_nuit',nom:'Orange',moment:'nuit',img:'m3d/sr/orange_nuit.webp',led:'#ff6e00',gain:1},
+  /* 3.6.6 : nouveaux showrooms (les anciens sont retirés) ; LED mesurées dans les images */
+  {id:'bleu_nuit',nom:'Bleu',moment:'nuit',img:'m3d/sr/bleu_nuit.webp',led:'#00b9ff',gain:1},
+  {id:'blanc_nuit',nom:'Blanc',moment:'nuit',img:'m3d/sr/blanc_nuit.webp',led:'#8cc8ff',gain:.9},
+  {id:'rouge_nuit',nom:'Rouge',moment:'nuit',img:'m3d/sr/rouge_nuit.webp',led:'#ff0008',gain:1},
+  {id:'rose_nuit',nom:'Rose',moment:'nuit',img:'m3d/sr/rose_nuit.webp',led:'#ff10a4',gain:1},
   {id:'vert_nuit',nom:'Vert',moment:'nuit',img:'m3d/sr/vert_nuit.webp',led:'#3dff6e',gain:1},
-  {id:'actuel_jour',nom:'Actuel',moment:'jour',img:'m3d/sr/actuel_jour.webp',led:'#ffb347',gain:.8},
-  {id:'rouge_jour',nom:'Rouge',moment:'jour',img:'m3d/sr/rouge_jour.webp',led:'#ff0008',gain:.8},
-  {id:'rose_jour',nom:'Rose',moment:'jour',img:'m3d/sr/rose_jour.webp',led:'#ff08da',gain:.8},
-  {id:'orange_jour',nom:'Orange',moment:'jour',img:'m3d/sr/orange_jour.webp',led:'#ff7522',gain:.8},
-  {id:'vert_jour',nom:'Vert',moment:'jour',img:'m3d/sr/vert_jour.webp',led:'#3dff6e',gain:.8}
+  {id:'jaune_nuit',nom:'Jaune',moment:'nuit',img:'m3d/sr/jaune_nuit.webp',led:'#ffe900',gain:1},
+  {id:'blanc_jour',nom:'Blanc',moment:'jour',img:'m3d/sr/blanc_jour.webp',led:'#83caff',gain:.8},
+  {id:'bleu_jour',nom:'Bleu',moment:'jour',img:'m3d/sr/bleu_jour.webp',led:'#3fd2ff',gain:.8},
+  {id:'rouge_jour',nom:'Rouge',moment:'jour',img:'m3d/sr/rouge_jour.webp',led:'#ff3b46',gain:.8},
+  {id:'rose_jour',nom:'Rose',moment:'jour',img:'m3d/sr/rose_jour.webp',led:'#e08cff',gain:.8},
+  {id:'vert_jour',nom:'Vert',moment:'jour',img:'m3d/sr/vert_jour.webp',led:'#79ffb1',gain:.8},
+  {id:'jaune_jour',nom:'Jaune',moment:'jour',img:'m3d/sr/jaune_jour.webp',led:'#ffee04',gain:.8}
 ];
 /* Teintes Volkswagen d'origine de la Golf 6 (codes relevés au catalogue 2010 ; teinte affichée = approximation à l'écran) */
 var PEINTURES=[
@@ -76,7 +78,7 @@ catLoad();try{if(window.Android&&Android.carCatalogueRefresh)setTimeout(function
 
 function get(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
 function byId(id){for(var i=0;i<SHOWROOMS.length;i++)if(SHOWROOMS[i].id===id)return SHOWROOMS[i];return null}
-function showroom(jour){var s=byId(get(jour?'sroomJ':'sroomN',jour?'actuel_jour':'actuel_nuit'));if(!s||(s.moment==='jour')!==!!jour)s=byId(jour?'actuel_jour':'actuel_nuit');return s}
+function showroom(jour){var s=byId(get(jour?'sroomJ':'sroomN',jour?'blanc_jour':'bleu_nuit'));if(!s||(s.moment==='jour')!==!!jour)s=byId(jour?'blanc_jour':'bleu_nuit');return s}
 function paint(){var v=get('m3dCol',car()==='p207'?PEINTURES_207[0].hex:BASE_PAINT);return /^#[0-9a-f]{6}$/i.test(v)?v:BASE_PAINT}
 
 /* ---------- plaque d'immatriculation (dessinée une fois dans un canvas, puis envoyée à la carte graphique) ---------- */

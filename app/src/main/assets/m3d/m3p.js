@@ -401,7 +401,7 @@ var knob=(function(){var SL=document.createElement('div');SL.id='m3sl';SL.innerH
 /* ---------- rotation au doigt sur l'accueil ---------- */
 function inCar(e){var st=document.getElementById('stage');if(!st)return false;var r=st.getBoundingClientRect(),sc=r.width/1280,x=(e.clientX-r.left)/sc,y=(e.clientY-r.top)/sc;return x>230&&x<1050&&y>150&&y<560}
 document.addEventListener('pointerdown',function(e){if(!running||mode!=='rot'||dive)return;var st=document.getElementById('stage');if(!st||st.getAttribute('data-page')!=='home'||document.body.classList.contains('edit')||document.body.classList.contains('persOn'))return;
-  if(e.target.closest&&e.target.closest('.gc,.tile,button,#tiles,#top,#m3btn,#m3ctl,.cw,#m3sl'))return;if(!inCar(e))return;
+  if(e.target.closest&&e.target.closest('.gc,.tile,button,#tiles,#dk2,#top,#m3btn,#m3ctl,.cw,#m3sl'))return;if(!inCar(e))return;
   rotationManager.stop();posed=true;drag={x:e.clientX,t:VA.currentTime};window.__m3dDrag=true;window.__m3dDragAt=Date.now();renderer.kick()},true);
 document.addEventListener('pointermove',function(e){if(!drag)return;var sc=(document.getElementById('stage').getBoundingClientRect().width||1280)/1280;
   var t=drag.t+(e.clientX-drag.x)/sc*CFG.DRAG_K;t=((t%DUR)+DUR)%DUR;if(Math.abs(t-VA.currentTime)>0.02)VA.currentTime=t},true);

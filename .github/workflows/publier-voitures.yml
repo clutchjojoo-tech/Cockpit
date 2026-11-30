@@ -1,0 +1,59 @@
+name: Publier les voitures 3D
+# Lancé par Claude (ou à la main : Actions > Publier les voitures 3D > Run workflow).
+# Claude dépose les voitures « OK » du kit sur une branche temporaire (par défaut « voitures-a-publier ») :
+#   cockpit-<id>.zip … et catalogue.json (déjà fusionné avec celui de la Release).
+# Ce workflow les met dans la Release « voitures » (en remplaçant ceux qui ont le même nom),
+# vérifie que chaque voiture du catalogue a bien son zip, puis supprime la branche temporaire.
+# Ne touche ni au code de Cockpit, ni au keystore, ni à la signature.
+on:
+  workflow_dispatch:
+    inputs:
+      branche:
+        description: "Branche qui contient les fichiers à publier"
+        default: "voitures-a-publier"
+        required: true
+permissions:
+  contents: write
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BR: ${{ inputs.branche }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branche }}
+          path: lot
+      - name: Mettre dans la Release « voitures »
+        run: |
+          set -e
+          cd lot
+          ls -la
+          n=0
+          for f in cockpit-*.zip; do
+            [ -f "$f" ] || continue
+            gh release upload voitures "$f" --clobber -R "$GITHUB_REPOSITORY"
+            n=$((n+1))
+          done
+          if [ -f catalogue.json ]; then gh release upload voitures catalogue.json --clobber -R "$GITHUB_REPOSITORY"; fi
+          if [ -f Credits.txt ]; then gh release upload voitures Credits.txt --clobber -R "$GITHUB_REPOSITORY"; fi
+          echo "Voitures publiées : $n"
+      - name: Vérifier le catalogue
+        run: |
+          cd lot
+          if [ -f catalogue.json ]; then
+            gh release view voitures -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' > presents.txt
+            python3 - <<'PY'
+          import json
+          c=json.load(open('catalogue.json'))
+          p=set(open('presents.txt').read().split())
+          manque=[v['id'] for v in c['voitures'] if v['id']!='golf6' and 'cockpit-'+v['id']+'.zip' not in p]
+          print('Voitures du catalogue :',len(c['voitures']))
+          print('Sans zip dans la Release :',manque or 'aucune')
+          PY
+          fi
+      - name: Supprimer la branche temporaire
+        if: success()
+        run: git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" --delete "$BR" || true
+        working-directory: lot
