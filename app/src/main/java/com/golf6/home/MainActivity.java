@@ -3372,6 +3372,15 @@ public class MainActivity extends Activity {
                         SharedPreferences.Editor ed = prefs.edit();
                         if ("lock".equals(cible)) {
                             enregistrerFond(fin, "fond_lock.jpg", 1f, 1f, 1f);
+                        } else if ("jour".equals(cible)) {   // 3.6.6 : fond de la galerie seulement pour le jour
+                            enregistrerFond(fin, "fond_jour.jpg", 1f, 1f, 1f);
+                            ed.putBoolean("bg_u_jour", true);
+                            if (!prefs.getBoolean("bg_u_on", false)) enregistrerFond(fin, "fond_on.jpg", 0.42f, 0.48f, 0.68f);
+                            if (!prefs.getBoolean("bg_u_off", false)) enregistrerFond(fin, "fond_off.jpg", 0.26f, 0.30f, 0.46f);
+                        } else if ("nuit".equals(cible)) {   // 3.6.6 : fond de la galerie seulement pour la nuit (phares allumés et éteints)
+                            enregistrerFond(fin, "fond_on.jpg", 1f, 1f, 1f);
+                            enregistrerFond(fin, "fond_off.jpg", 0.9f, 0.9f, 0.92f);
+                            ed.putBoolean("bg_u_on", true).putBoolean("bg_u_off", true);
                         } else {
                             enregistrerFond(fin, "fond_jour.jpg", 1f, 1f, 1f);
                             enregistrerFond(fin, "fond_on.jpg", 1f, 1f, 1f);
